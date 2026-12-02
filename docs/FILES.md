@@ -27,43 +27,18 @@ File-by-file living doc. Update it every build.
 ## docs/
 - `PROJECT_CONTEXT.md` — single source of truth: decisions, plan, current status, next steps.
 - `HOPE_REFERENCE.md` — Hope patterns to re-implement here (reference only).
+- `ARCHITECTURE.md` — components, data flow, sync and cross-device triggers, the automation engine, security and platform constraints (decided versus proposed marked).
+- `DATA_MODEL.md` — the built schema, the fixes planned for migration `0002`, proposed tables for the full product, the consent categories, data shapes, retention, export and deletion.
+- `PRIVACY.md` — what is captured and where it stays, the consent model, storage and security, connectors, the language model, user rights and the legal alignment points.
 - `FEATURES.md` — feature-by-feature living doc.
 - `FILES.md` — this file.
-- `dissertation/README.md` — the department's rules for the report: structure, formatting,
-  Chapter 1 contents, citation minimums per chapter.
-- `dissertation/ROADMAP.md` — section-by-section plan for writing Chapters 1–3 under the
-  2026-11-25 title (cross-device routine learning, daily planning and task automation for
-  university students with ADHD): what each paragraph says, which sources to cite, full APA
-  lists per chapter, and the mistakes found in two real Covenant University FYP reports.
-  `dissertation/Chapter_Roadmap.pdf` is the same roadmap as an A4 PDF (rendered
-  from the Markdown and printed with Edge; regenerate it after editing `ROADMAP.md`).
-  `dissertation/ROADMAP.humanized.md` and `Chapter_Roadmap.humanized.pdf` are a light
-  humanize pass on it (stylistic phrases replaced, note-style semicolon chains turned into
-  sentences, list-end semicolons dropped); same content, citations and references.
-- `dissertation/chapters/chapter1.v2.md`, `chapter2.v2.md` (+ `.humanized.md`) — Chapter One (Introduction)
-  and Chapter Two (Literature Review) under the 2026-11-25 title, written in the reference FYP format;
-  built to `Chapter_1_Introduction(.humanized).docx/.pdf` and `Chapter_2_Literature_Review(.humanized).docx/.pdf`.
-- `dissertation/Literature_Review_Notes.md` (+ `.pdf`) — research notes behind Chapter Two (themes, synthesis
-  table, design and evaluation requirements, strays removed); not a deliverable.
-- `dissertation/requirements/Student_Routine_and_Focus_Survey.md` (+ `.pdf`) — requirements-elicitation
-  questionnaire; never names ADHD; pairs with the official WHO ASRS-5 for screening.
-- `dissertation/sources.md` — 152 verified peer-reviewed sources (92 from 2016 on), tagged by
-  chapter, with a coverage table against the citation minimums for recent and all sources,
-  older-than-10-years flags, APA references, free PDFs and Scholar links.
+- `dissertation/README.md` — the department's rules for the report (structure, formatting, Chapter 1 contents, citation minimums) plus the current title, aim, objectives and scope.
+- `dissertation/ROADMAP.md` — plan for finishing the report: ethics and reference fixes first, then Chapters 3 to 5, terms to explain and panel questions.
+- `dissertation/chapters/fyp_chapter1.md`, `fyp_chapter2.md` — Chapters One and Two for the final year project (Markdown with `[@key]` citations); built to `FYP_Chapter_1_Introduction.docx/.pdf` and `FYP_Chapter_2_Literature_Review.docx/.pdf`.
+- `dissertation/FYP Topic Evaluation - Reworked Android Topic.docx` — the verifier report for the current topic (7.8 / 10), built by `build/eval_report_fyp.cjs`.
+- `dissertation/requirements/Student_Routine_and_Focus_Survey.md` (+ `.pdf`) — requirements-elicitation questionnaire; never names ADHD or any condition.
+- `dissertation/sources.md` — the verified source bank (APA, DOIs checked on Crossref).
 - `dissertation/coursework/` — COS 411 coursework (literature review of Ramachandran et al., 2022).
-- `dissertation/chapters/chapter1.md`, `chapter2.md` — chapter sources (Markdown with `[@key]` citations).
-- `dissertation/chapters/chapter1.humanized.md`, `chapter2.humanized.md` — the same chapters
-  rewritten for sentence rhythm (same facts, citations, headings and tables); originals untouched.
-  `*.humanized2.md` is a second, deeper pass built from the first; `*.humanized2.docx` / `.pdf`
-  are built from it. `chapter1.humanized3.md` (and `Synapse_Chapter_1.humanized3.docx`) is a
-  third pass on Chapter 1, phrase by phrase against human academic writing.
-  `chapter1.humanized4.md` (and `Synapse_Chapter_1.humanized4.docx`) is a fourth pass rebuilt from
-  the original in the voice of the owner's "academic" example set (Logan & Crump 2011; Morton 2017).
-- `dissertation/build/` — `build.cjs` turns chapters into Word + PDF and checks the department's
-  rules; `refs.cjs` holds the APA reference database; `pdf_blocks.py` is the PyMuPDF fallback for
-  the 8–9-line paragraph check where Poppler's `pdftotext` is missing. Usage:
-  `node build.cjs <out.docx> [chapter files...]`.
-- `dissertation/*.humanized.docx` / `.pdf` — Word files built from the humanized chapters.
-- `dissertation/Synapse_Chapters_1-2.docx` / `.pdf` — Chapters 1 and 2 together.
-- `dissertation/Synapse_Chapter_1.docx` / `.pdf`, `Synapse_Chapter_2.docx` / `.pdf` — each chapter
-  on its own, with its own reference list.
+- `dissertation/build/` — `build.cjs` turns chapters into Word and PDF and checks the department's rules; `refs.cjs` is the reference database; `pdf_blocks.py` is the PyMuPDF fallback for the paragraph-length check. Usage: `node build.cjs <out.docx> [chapter files...]`.
+- `fyp/FYP_PROJECT_DEFINITION.md` — the final year project: title, problem, aim, objectives, scope, method-to-stage map, study design, evaluation, timeline, ethics.
+- `synapse-product/SYNAPSE_FULL_SCOPE.md` — the full-scope product the FYP was cut from (kept intact; never named in submitted documents).

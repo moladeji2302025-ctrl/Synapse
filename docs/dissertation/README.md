@@ -57,59 +57,38 @@ later one is what stands below.
   leaves out, and why it is feasible. Keep it modest: better for the panel to ask for more scope
   than to ask what the scope is.
 
-### Draft aim and objectives (working — retitled 2026-11-24; full plan in `ROADMAP.md`)
-**Aim:** to design and implement an AI-powered cross-device routine learning, daily planning and
-task automation system for executive function support in university students.
+### Aim, objectives and scope (version 4, 2026-11-27; full definition in `../fyp/FYP_PROJECT_DEFINITION.md`)
+**Title (13 words):** Design and Implementation of an Android Routine-Aware Task Automation System for University Students
+
+**Aim:** to design and implement an Android routine-aware task automation system for university students.
 
 | # | Objective | Method | Result |
 | --- | --- | --- | --- |
-| 1 | To identify the requirements of an AI-powered cross-device routine learning, daily planning and task automation system for executive function support in university students | Review of related literature and existing systems | Functional and non-functional requirements |
-| 2 | To collect activity, passive device and location data from consenting university students through their Windows PCs and Android phones | Consent screen with a toggle per category; PC and Android collectors over a set study period | A dataset of consented device events |
-| 3 | To design the system's architecture, data model, routine-learning, daily-planning and task-automation models | Architecture, use-case, entity-relationship, sequence and activity diagrams; design of the learning, planning and trigger steps | Design documents and diagrams |
-| 4 | To implement the system as a Windows desktop application and an Android application connected through a cloud backend | Windows agent, Kotlin/Jetpack Compose, React dashboard, Supabase; built in short iterations | A working cross-device system |
-| 5 | To evaluate the system's accuracy, automation, usability, user satisfaction and effect on missed commitments and executive functioning | Routine and plan accuracy against what participants confirm and do; automation acceptance, cancellation, false triggers and delays; usability (System Usability Scale); flexibility (adapting when a routine changes); acceptance and satisfaction questionnaire (TAM/UTAUT) | Evaluation scores and user review findings |
+| 1 | To identify the system's requirements through a literature review and a survey of at least 30 students | Literature review; survey, analysed descriptively | Prioritised requirements list |
+| 2 | To collect app-usage, charging, location and Do Not Disturb change data from at least 15 consenting students for six weeks, using an Android collector with a consent switch for each data type, and to obtain a public dataset of student phone data for offline tests | Android usage statistics; location; Do Not Disturb change receiver; consent screen; StudentLife | Consented event dataset and a public dataset |
+| 3 | To design a routine learner, a task learner that discovers a student's tasks from their manual actions, an autonomy policy that sets each task to suggest, ask first or always, a daily-plan generator and a rule engine, using UML diagrams and written algorithm specifications with fixed thresholds | UML; algorithm specifications | Design documents |
+| 4 | To implement the design as an Android application in Kotlin with a Supabase backend, in short agile cycles | Kotlin; Supabase; agile | Working Android system |
+| 5 | To evaluate the learners and the autonomy policy offline, using simulated students with known rules and the public dataset, against a fixed-slot baseline, a never-raise baseline and a fixed-threshold baseline | Simulation; StudentLife | Offline results |
+| 6 | To evaluate the system with students, using precision, recall and F1 against participant-confirmed routines and tasks, plan accuracy, automation acceptance, cancellation and false triggers, SUS, and ADEXI and missed commitments before and after | Randomised automation-on and automation-off days | Evaluation scores |
 
-### Draft scope (working)
-- **Functional requirements:** consented, visible logging of activity and passive events on a
-  Windows PC and an Android phone, plus phone location turned into labelled places; routines
-  learned per weekday, time and place, and extracted from documents the user provides (e.g. a
-  timetable); calendars and other existing systems read first and allowed to override; a detailed
-  daily plan (activities, sub-activities, tasks with times) that replans when the user runs late;
-  task automation on any connected device with per-task levels (suggest, ask first, always),
-  fired only when its conditions are met and announced by voice and notification before
-  interrupting; core actions through official APIs (scheduled SMS and email, calls, Google
-  Calendar meetings, modes, geofences, labelled alarms), extended actions through UI automation
-  (WhatsApp/Telegram scheduling, steps in other apps); morning brief and end-of-day report; a web
-  dashboard; export and delete.
-- **Non-functional requirements:** privacy (consent per category; passwords, PINs, card details,
-  typing and clipboard never recorded; notification text opt-in); usability; reliability (acts
-  offline from cached rules and plans, syncs later); acceptable speed and battery use.
-- **Left out:** iPhone (iOS), macOS and Linux; IP-based location; recording typing or the
-  clipboard; payments and passwords; AI-written messages sent without review; health outcomes.
-- **Feasibility:** free or free-tier tools (Android Studio, .NET or Electron, React, Supabase, an
-  online language model with a free tier); apps installed directly for the study, so no store
-  approval; core actions use official APIs, so the objectives never depend on the fragile
-  extended layer.
+**Scope.** In: Android only; routines per weekday, hour and place; tasks learned from the student's own Do Not Disturb changes (ringer changes if observable) plus calendar-seeded candidates, each with a level of suggest, ask first or always, announced by voice and notification before it acts; a daily plan from learned routines and calendar entries; export and delete; consent per data type. Out: Windows, web, screen automation, app launch, brightness, scheduled messages and calls, document extraction, cross-device triggers, IP location, iOS, diagnosis or screening. Never recorded: passwords, card numbers, typing, clipboard, screen content. The larger product this was cut from is kept in `../synapse-product/` and is never named in submitted documents.
 
 ## Chapter 2 — Literature review
 - **Breaks the project idea into its most basic components and studies each one**, then reviews
   previous works related to this one and what makes this one different. Definitions live here.
-- The system's components, one section each (the 2026-11-24 layout is in `ROADMAP.md`):
-  1. Routines and habits.
-  2. Collecting activity and passive device data from PCs and phones (cross-device).
-  3. Location and places.
-  4. Context and context-aware computing.
-  5. Learning routines from data — periodic, sequential and association pattern mining; giving
-     recent behaviour more weight; day-specific routines; extracting routines from documents.
-  6. Representing what is learned — linked graphs of a person's activities.
-  7. Daily planning — dependencies, conditions as triggers, replanning.
-  8. Task automation — trigger-action rules, levels of automation, human control.
-  9. Suggestions, notifications and their timing.
-  10. Intelligent assistants and language models.
-  11. Storing, syncing and acting offline across devices.
-  12. Privacy, consent and data protection — privacy by design, location privacy, the NDPA 2023.
-  13. User acceptance and evaluation — TAM/UTAUT, usability.
-  14. **Review of existing systems** (required) — each named, described, referenced, compared
+- The system's components, one section each (the built chapter is `chapters/fyp_chapter2.md`):
+  1. Executive function in university students, and cognitive offloading.
+  2. Routines and habits.
+  3. Collecting activity data on Android.
+  4. Location and places (DBSCAN).
+  5. Learning routines from data — association rules, periodic mining, recency weighting.
+  6. Daily planning (rule-based).
+  7. Task automation and user control (RoutineMaker, levels, confirm-first).
+  8. Notifications and their timing.
+  9. Privacy, consent and data protection — privacy by design, the NDPA 2023.
+  10. User acceptance and evaluation — TAM/UTAUT, SUS, ADEXI.
+  11. Technologies used and why.
+  12. **Review of existing systems** (required) — each named, described, referenced, compared
       with the proposed system, and the gap it leaves stated:
 
       | Existing system | What it does | What it lacks that the proposed system adds | Reference |
@@ -194,12 +173,11 @@ task automation system for executive function support in university students.
   reference manager.
 - **Synthesis table** of the papers: author, method, result, limitations, further work.
 - NotebookLM may be used to study papers, at most 10 per notebook.
-- The verified list, tagged by chapter, is `sources.md`: 189 sources, 129 of them from 2016 on —
-  enough on their own for every minimum (Ch. 1: 65, Ch. 2–4: 118, Ch. 5: 23). The full literature
-  review, with a synthesis table and the CRAAP test for every source, is `Literature_Review.md`. Older ones are
-  marked and used only as foundational works if allowed.
-- `ROADMAP.md` lays out Chapters 1–3 section by section for the retitled project (task
-  automation added), with the sources for each paragraph and full reference lists.
+- The verified source bank is `sources.md` (older ones are marked and used only as foundational
+  works if allowed). The references actually cited in the rewritten Chapters One and Two are 54, of
+  which 33 (61.1%) are from 2021 on, against the verifier's 60% standard. The margin is narrow.
+- `ROADMAP.md` is the plan for finishing the report: what Chapters 3 to 5 contain, in the order
+  the verifier and the department expect.
 
 ## The defense
 - The mini defense tests how well the student understands the project. Questions centre on the
@@ -219,11 +197,7 @@ task automation system for executive function support in university students.
   | Dr. Jemima | Everything in these rules |
 
 ## Title
-**Design and Implementation of an AI-Powered Cross-Device Routine Learning, Daily Planning and
-Task Automation System for Executive Function Support in University Students** — chosen by the
-owner on 2026-11-25. The system takes over planning, timekeeping and remembering intentions
-(automated cognitive offloading) for any student whose executive function slips, from everyday
-factors to health conditions such as anxiety, depression, ADHD or autism. No diagnosis is needed. The earlier title was "…an Adaptive
-Routine Learning System Using Smartphone and Web Activity Data (A Case Study of Students of
-[University])"; the existing chapter drafts still carry it until the owner rewrites them from
-`ROADMAP.md`.
+**Design and Implementation of an Android Routine-Aware Task Automation System for University
+Students** — chosen by the owner on 2026-11-26 after the verifier scored the larger scope 5.4/10.
+The larger product is kept apart in `../synapse-product/`. Earlier titles and drafts were deleted
+on 2026-11-26.

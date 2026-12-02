@@ -167,7 +167,7 @@ for (const a of refList) {
 }
 
 const doc = new Document({
-  creator: 'Synapse project',
+  creator: 'Final year project',
   title: (files.length === 1
     ? 'Chapter ' + files[0].match(/\d+/)[0]
     : 'Chapters ' + files.map(f => f.match(/\d+/)[0]).join(' and ')),

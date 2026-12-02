@@ -4,7 +4,7 @@ This file is the single source of truth for the whole project, so any new sessio
 exactly where we left off. Last updated: 2026-11-24.
 
 > How to resume in a new session: open the session with the working directory set to
-> `C:\Users\mofej\Synapse`. `CLAUDE.md` loads automatically and points here. Read this file,
+> `C:\Users\mofej\Projects\Synapse`. `CLAUDE.md` loads automatically and points here. Read this file,
 > then `docs/ARCHITECTURE.md` and the newest files under `docs/dissertation/`, and continue
 > from **Current status** below.
 
@@ -56,7 +56,7 @@ Assessed: the **working app**, the **written dissertation**, and a **live demo**
 - **No hidden / "jailbreak" / covert capture mode exists.** The admin account runs the same
   build and same code path as everyone; it only records the admin's *own* devices at the
   breadth the admin enabled, for the live showcase of depth on the admin's own data.
-- **Location rule:** everything lives under `C:\Users\mofej\Synapse` with its own git repo.
+- **Location rule:** everything lives under `C:\Users\mofej\Projects\Synapse` with its own git repo.
   Never write into, read from, or import `C:\Users\mofej\Hope`. Hope's data, keys and the
   cloned Imogen voice are never used here.
 
@@ -278,11 +278,25 @@ removed (LayoutLMv3 dropped). Requirements-elicitation survey drafted (never nam
 with the official ASRS-5). Roadmap and PDFs updated; the name "Synapse" removed from dissertation
 documents and file names. Ethics approval needed (health-related data under the NDPA).
 
+**2026-11-26 — the split.** The FYP verifier scored the full-scope project 5.4/10 (too big for one year, title 22 words, only 39.8% of references from 2021 on). The owner split the work: **Synapse** keeps its full scope in `docs/synapse-product/SYNAPSE_FULL_SCOPE.md` (to be built after the project), and the **FYP** is a scoped Android-only duplicate in `docs/fyp/FYP_PROJECT_DEFINITION.md` (13-word title, 43 references with 67.4% recent), re-scored 7.7/10, then reworked to version 2 (six-week study, randomised automation on/off days, pilot, contingencies, 44 references with 68.2% recent) and re-scored 8.0/10; then retitled (version 3) "Design and Implementation of an Android Routine-Aware Task Automation System for University Students" and re-scored **7.9/10 (7.89), proceed after refinements** because the closest prior system, RoutineMaker (2012), lowers novelty and the title no longer names the problem in `docs/dissertation/FYP Topic Evaluation - Reworked Android Topic.docx`. The score sits at the pass line. On 2026-11-26 Chapters One and Two were rewritten for the FYP scope (`docs/dissertation/chapters/fyp_chapter1.md`, `fyp_chapter2.md`; 54 cited references, 61.1% recent) and re-scored **7.8/10**; all earlier drafts, built files, the old roadmap and notes were deleted. Defence 2026-11-30.
+
+**2026-11-27 — folder move and version 4.** The repository was copied to `C:\Users\mofej\Projects\Synapse` (the old `C:\Users\mofej\Synapse` could not be moved while open; delete it once the new folder is confirmed). The owner rejected a one-automation FYP as too modest and would not change the topic. A "tasks in general" scope scored 7.55 (`docs/dissertation/FYP Topic Evaluation - Wider Automation Scope.docx`) because every hand-built action type adds permission and test work. The definition is now **version 4: learned tasks and earned autonomy** (the system discovers a student's tasks from their manual Do Not Disturb changes and moves each task from suggest to ask-first to always as the student accepts it; evaluated by simulation, the public StudentLife dataset and the live study). Scored **7.8/10 (7.83), proceed after refinements** in `docs/dissertation/FYP Topic Evaluation - Version 4 Learned Tasks.docx`. Chapters One and Two were then rewritten for version 4 (`docs/dissertation/chapters/fyp_chapter1.md`, `fyp_chapter2.md`; built to `docs/dissertation/FYP_Chapters_1-2_v4.docx` and PDF; 68 cited references, 43 from 2021 on = 63.2%; 14 new sources added to `build/refs.cjs`, seen as abstracts or titles only, so read each full paper before the defence). The version-3 chapter text was never committed and was overwritten; the old built files `FYP_Chapter_1_Introduction` and `FYP_Chapter_2_Literature_Review` still hold it. Still to check: StudentLife terms of use, and whether ringer changes can be observed.
+
+Later on 2026-11-27 the two chapters were humanised (academic example set, `science_plos` register). The chapter files are now the humanised text, the pre-humanise text is kept as `chapters/fyp_chapter1.pre-humanize.md` and `fyp_chapter2.pre-humanize.md`, and the build is `dissertation/FYP_Chapters_1-2_v4_humanized.docx` and `.pdf`. The rhythm check still reads UNIFORM, because the department's 25-word sentence limit rules out the long sentences the check expects.
+
+**2026-12-02 — `0002` written; CLAUDE.md reviewed.** `backend/migrations/0002_harden.sql`
+covers owner-scoped foreign keys, consent enforced on event inserts (new required
+`events.category`), a trigger-written append-only `consent_audit`, `(select auth.uid())`
+policies, and the missing indexes; it also fixes the consent-category and event-type lists
+(`DATA_MODEL.md` §4). **Not yet run** — no Postgres here. `CLAUDE.md` now says the code follows
+the FYP definition, carries the face and report rules, and uses the `Projects\Synapse` path.
+The defence outcome (due 2026-11-30) is not recorded here yet.
+
 **Next steps (resume here):**
-1. `0002` migration fixing the schema review findings: owner-scoped foreign keys, consent
-   enforced on event inserts, a trigger-written append-only `consent_audit`, `(select auth.uid())`
-   in policies, `user_id` indexes.
-2. Create a Supabase project; apply the migrations; verify RLS blocks cross-user reads.
+1. Apply `0001` and `0002` to a fresh Supabase project (Postgres 15+) and run an RLS test:
+   two users, each unable to read, write or point a row at the other's data; an event insert
+   refused when its category is off; `consent_audit` not writable from a client.
+2. Create the Supabase project first if it does not exist yet.
 3. Scaffold `web/` as Vite + React + Supabase auth around the existing `web/src/face/`, with the
    face in the guide chat.
 4. Scaffold `android/` (Compose + Supabase client): consent onboarding, UsageStats collector,
