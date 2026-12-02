@@ -1,6 +1,8 @@
 # Synapse — standing instructions for every agent working in this repository
 
-This is a final-year university project: an AI-powered cross-device (Windows PC + Android) system
+**This repository holds two tracks (split 2026-11-26).** (1) **Synapse**, the full-scope product the owner will build: `docs/synapse-product/SYNAPSE_FULL_SCOPE.md`. (2) **The final year project (FYP)**, a scoped Android-only duplicate designed to pass the department's FYP verifier: `docs/fyp/FYP_PROJECT_DEFINITION.md`. Submitted FYP documents never use the name "Synapse".
+
+Synapse is an AI-powered cross-device (Windows PC + Android) system
 that learns a user's routines from consented device activity, passive device events, location and
 documents the user provides, drafts a detailed daily plan, and automates tasks across all of the
 user's connected devices, as executive function support for university students (planning,
