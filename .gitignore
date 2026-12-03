@@ -17,6 +17,7 @@ android/.gradle/
 android/build/
 android/app/build/
 android/.idea/
+android/.kotlin/
 *.apk
 
 # supabase local
@@ -29,3 +30,8 @@ docs/dissertation/papers/
 # os
 .DS_Store
 Thumbs.db
+
+# windows agent
+pc/**/bin/
+pc/**/obj/
+pc/**/appsettings.local.json

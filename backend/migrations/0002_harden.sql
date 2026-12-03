@@ -14,7 +14,9 @@
 --   6. Consent categories are a fixed list (typing and screen_content are removed; the
 --      standing rules forbid the first and put the second under a later, separate consent).
 --   7. Event types are a fixed list ('input' becomes 'presence': idle or active, never keys).
---      'web' is dropped: no consent category covers it.
+--      'web' is dropped: no consent category covers it. 'interruption' (Do Not Disturb and
+--      ringer changes, category interruption_settings) is added for the FYP's task learner.
+--   8. events.client_event_id makes uploads idempotent.
 -- Still no admin bypass of any kind.
 
 -- ---------------------------------------------------------------------------
@@ -25,6 +27,7 @@ language sql immutable parallel safe as $$
     select c = any (array[
         'app_use','screen_state','device_power','notifications_meta','notifications_text',
         'location','nearby_devices','movement','media','alarms','installed_apps','call_sms_meta',
+        'interruption_settings',
         'pc_active_window','pc_power_state','pc_presence','pc_programs','pc_files',
         'pc_network_devices','pc_media','pc_av_in_use',
         'calendar','screen_companion'
@@ -79,7 +82,7 @@ alter table events
     add constraint events_type_valid check (type in (
         'app_open','app_use','screen','presence','power','place','movement','nearby',
         'notification','call_sms','alarm','installed_app','program','file','media',
-        'av_in_use','calendar','connector'
+        'av_in_use','calendar','connector','interruption'
     )),
     -- Notification text exists only under its own opt-in.
     add constraint events_notification_text_gate
@@ -89,8 +92,16 @@ alter table events
         check (not (payload ?| array['password','pin','passcode','cvv','card_number',
                                      'clipboard','typed_text','keystrokes']));
 
+-- Security invoker on purpose: the lookup runs under the caller's RLS, so a user writing an
+-- event for someone else gets the same refusal whether or not that person consented, and
+-- cannot probe another user's consent through the error.
+-- 8. Idempotent upload: the client gives each event an id when it is recorded, so a batch
+-- retried after a dropped connection inserts nothing twice (upload uses ON CONFLICT DO NOTHING).
+alter table events add column client_event_id uuid;
+alter table events add constraint events_user_client_event_key unique (user_id, client_event_id);
+
 create function enforce_event_consent() returns trigger
-language plpgsql security definer set search_path = public as $$
+language plpgsql set search_path = public as $$
 begin
     if not exists (
         select 1 from consent_settings
@@ -109,6 +120,9 @@ create trigger events_consent_gate
 -- ---------------------------------------------------------------------------
 -- 3. consent_audit: written only by a trigger on consent_settings.
 -- ---------------------------------------------------------------------------
+-- AFTER, not BEFORE: an upsert (insert ... on conflict do update, which supabase-js uses)
+-- fires BEFORE INSERT triggers even when the row already exists. AFTER triggers fire only
+-- for what actually happened, so each real change writes exactly one audit row.
 create function write_consent_audit() returns trigger
 language plpgsql security definer set search_path = public as $$
 begin
@@ -116,17 +130,34 @@ begin
         insert into consent_audit (user_id, category, enabled)
         values (new.user_id, new.category, new.enabled);
     end if;
+    return null;
+end $$;
+
+create trigger consent_settings_audit
+    after insert or update on consent_settings
+    for each row execute function write_consent_audit();
+
+create function touch_consent_updated_at() returns trigger
+language plpgsql set search_path = public as $$
+begin
     new.updated_at := now();
     return new;
 end $$;
 
-create trigger consent_settings_audit
-    before insert or update on consent_settings
-    for each row execute function write_consent_audit();
+create trigger consent_settings_touch
+    before update on consent_settings
+    for each row execute function touch_consent_updated_at();
 
 -- A user can switch consent off and on, but never edit or erase the history of doing so.
 -- (Deleting the whole account still cascades; that is the user's own delete-everything right.)
 revoke insert, update, delete on consent_audit from anon, authenticated;
+
+-- TRUNCATE ignores row-level security, and Supabase's default grants give it to the client
+-- roles. The API cannot issue it, but a direct connection could, so take it away here and
+-- for tables created later.
+revoke truncate on all tables in schema public from anon, authenticated;
+alter default privileges for role postgres in schema public
+    revoke truncate on tables from anon, authenticated;
 
 -- ---------------------------------------------------------------------------
 -- 4. Policies: (select auth.uid()), authenticated role only.

@@ -1,0 +1,131 @@
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { chime } from './lib/chime';
+import type { Session } from '@supabase/supabase-js';
+import { configured, supabase } from './lib/supabase';
+import { Face } from './face/FaceView';
+import { Today } from './pages/Today';
+import { Tasks } from './pages/Tasks';
+import { Activity } from './pages/Activity';
+import { Devices } from './pages/Devices';
+import { Guide } from './pages/Guide';
+import { Documents } from './pages/Documents';
+import { Account } from './pages/Account';
+import { Icon } from './Icons';
+import { demo } from './lib/demo';
+
+const PAGES = [
+  ['today', 'Today', Today],
+  ['tasks', 'Tasks', Tasks],
+  ['activity', 'Activity', Activity],
+  ['devices', 'Devices', Devices],
+  ['guide', 'Guide', Guide],
+  ['documents', 'Documents', Documents],
+  ['account', 'Account', Account],
+] as const;
+type PageId = (typeof PAGES)[number][0];
+
+function usePage(): [PageId, (p: PageId) => void] {
+  const read = () => (PAGES.find(p => p[0] === location.hash.slice(1))?.[0] ?? 'today') as PageId;
+  const [page, setPage] = useState<PageId>(read);
+  useEffect(() => {
+    const on = () => setPage(read());
+    addEventListener('hashchange', on);
+    return () => removeEventListener('hashchange', on);
+  }, []);
+  return [page, p => { if (p !== page) chime('tap'); location.hash = p; }];
+}
+
+export function App() {
+  const [session, setSession] = useState<Session | null | undefined>(undefined);
+  const [page, go] = usePage();
+
+  useEffect(() => {
+    if (demo) { setSession({ user: { id: 'demo' } } as Session); return; }
+    supabase.auth.getSession().then(({ data }) => setSession(data.session));
+    const { data } = supabase.auth.onAuthStateChange((_e, s) => setSession(s));
+    return () => data.subscription.unsubscribe();
+  }, []);
+
+  // The briefs and the guide read "today" in the user's own time zone.
+  const userId = session?.user.id;
+  useEffect(() => {
+    if (!userId || demo) return;
+    const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    supabase.from('user_settings').select('timezone').eq('user_id', userId).maybeSingle().then(({ data }) => {
+      if (data?.timezone !== timezone) supabase.from('user_settings').upsert({ user_id: userId, timezone, updated_at: new Date().toISOString() }).then(() => {});
+    });
+  }, [userId]);
+
+  if (!configured && !demo) return <Centered><p>Set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in web/.env.local.</p></Centered>;
+  if (session === undefined) return <Centered><Face mood="syncing" /></Centered>;
+  if (!session) return <SignIn />;
+
+  return <Shell page={page} go={go} userId={session.user.id} />;
+}
+
+/** The signed-in layout: the top bar, whose pill slides to the current page, and the page. */
+function Shell({ page, go, userId }: { page: PageId; go: (p: PageId) => void; userId: string }) {
+  const navRef = useRef<HTMLElement>(null);
+  const [slider, setSlider] = useState<React.CSSProperties>({ opacity: 0 });
+  useLayoutEffect(() => {
+    const place = () => {
+      const a = navRef.current?.querySelector<HTMLElement>('a[aria-current="page"]');
+      if (a) setSlider({ left: a.offsetLeft, width: a.offsetWidth, opacity: 1 });
+    };
+    place();
+    addEventListener('resize', place);
+    return () => removeEventListener('resize', place);
+  }, [page]);
+  const Page = PAGES.find(p => p[0] === page)![2];
+  return (
+    <div className="shell">
+      <header className="top">
+        <div className="brand"><span className="mark">S</span>Synapse</div>
+        <nav className="pages" ref={navRef}>
+          <span className="slider" style={slider} />
+          {PAGES.map(([id, label]) => (
+            <a key={id} href={`#${id}`} aria-current={id === page ? 'page' : undefined} onClick={() => go(id)}>
+              <Icon name={id} /><span>{label}</span>
+            </a>
+          ))}
+        </nav>
+        <span />
+      </header>
+      <main key={page} className="enter"><Page userId={userId} /></main>
+    </div>
+  );
+}
+
+function Centered({ children }: { children: React.ReactNode }) {
+  return <div className="centered">{children}</div>;
+}
+
+function SignIn() {
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  async function submit(create: boolean) {
+    setBusy(true);
+    setError(null);
+    const { error } = create
+      ? await supabase.auth.signUp({ email, password })
+      : await supabase.auth.signInWithPassword({ email, password });
+    if (error) setError(error.message);
+    setBusy(false);
+  }
+
+  return (
+    <Centered>
+      <div className="signin-orb"><Face mood={error ? 'concerned' : busy ? 'thinking' : 'greeting'} /></div>
+      <form className="card signin" onSubmit={e => { e.preventDefault(); submit(false); }}>
+        <input type="email" placeholder="Email" autoComplete="username" value={email} onChange={e => setEmail(e.target.value)} required />
+        <input type="password" placeholder="Password" autoComplete="current-password" value={password} onChange={e => setPassword(e.target.value)} required />
+        {error && <div className="error">{error}</div>}
+        <button disabled={busy}>Sign in</button>
+        <button type="button" className="quiet" disabled={busy} onClick={() => submit(true)}>Create account</button>
+      </form>
+    </Centered>
+  );
+}

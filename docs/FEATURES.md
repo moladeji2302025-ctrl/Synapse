@@ -2,22 +2,147 @@
 
 Feature-by-feature living doc. Update it every build.
 
-## Connectors (planned, not built yet)
-- Connects to anything at all the user consents to, so routines are learned from more of the
-  day. Four routes: MCP servers, a generic sign-in/API adapter, webhooks and feeds, and
-  importing the user's own data exports. Each connection is its own consent category,
-  read-only, taking only times and categories, never message bodies or credentials. First
-  demonstrated connector: Google Calendar.
-  Design notes in `docs/PROJECT_CONTEXT.md` §8c.
+Everything marked "full product" is built and compiles, and its unit tests pass. None of it
+has yet run against a real Supabase project, on a phone, or with a real language-model key.
 
-## Daily briefs (planned, not built yet)
-- **Morning brief:** the day ahead from the user's own routines — the day drawn as terrain,
-  a one-line headline, three parts of the day, then what is worth knowing and what is already
-  sorted. Opens from a morning notification on Android or the web dashboard.
-- **End-of-day report:** how the day went against the plan — routines kept and missed, time by
-  app category, new patterns, suggestions accepted or dismissed, and a first look at tomorrow.
-- Both use only consented data, observe rather than scold, and never send anything outside
-  the app. Design notes in `docs/PROJECT_CONTEXT.md` §8a.
+## Look, motion and sound (full product, all platforms)
+- Soft and minimal everywhere: a pale lavender ground, white rounded cards, pill buttons with a
+  navy main action, one indigo accent. The web has a top pill navigation (a bottom pill on a
+  phone-width screen) whose indicator slides to the page; pages rise and fade in, staggered.
+  The phone has sliding pill tabs and screens that fade and slide; the PC's cards rise and fade.
+- Four chimes, the same notes on the web, the phone and the PC, synthesised in code: prompt
+  (something needs you), done, soft (cancelled, declined, undone) and tap. A Chimes or Sound
+  switch on each turns them off. Reduced-motion settings are respected on the web.
+
+## Web dashboard (full product)
+- Sign-in, then Today, Tasks, Activity, Devices, Guide, Documents and Account.
+- **Today:** the morning brief, the day's plan merged with classes and calendar events, what was
+  done today, and the end-of-day report. Updates live as devices act.
+- **Tasks:** every task with its level, an "up to" ceiling and Yes / No; routines with Yes / No;
+  adding a task for any device, with its trigger (a place, a 2-hour slot, a phone or PC event,
+  a class starting or ending) and an optional earlier task it waits for. Edits made here are
+  adopted by the device that runs the task.
+- **Activity:** the action log and cross-device triggers with their outcomes.
+- **Devices:** each device with Send now and Remove; every consent category with Turn off
+  (devices adopt a switch turned off here; switching on happens only on the device).
+- **Guide:** chat with the guide beside the face; the morning brief and end-of-day report on
+  request. **Documents:** upload a timetable for the model to read into classes, edit classes,
+  link Google Calendar. **Account:** export everything, delete everything, brief times, sound.
+
+## Guide, briefs and documents (full product)
+- The guide answers from the user's own day (plan, classes, calendar, tasks, log) and never
+  invents times, diagnoses, or handles passwords or payments.
+- Morning brief and end-of-day report: made in each user's chosen hour by an hourly job, or on
+  request; a plain fallback when no model is set up.
+- A timetable (PDF, image or text) is read into classes and checked (times, weekdays, end after
+  start) before it is stored; classes become task triggers on the phone.
+- Google Calendar (read-only): linked with OAuth, synced every 30 minutes; turning calendar
+  consent off deletes the pulled events, and unlinking revokes the token.
+
+## Windows PC agent (full product)
+- Tray app with sign-in and nine switches: active app and window, start-up/sleep/lock and
+  battery, idle or active, programs, files opened, networks and devices, media playing, mic and
+  camera, screen companion. A switch turned off on the web is turned off here too.
+- Also recorded under those switches: Bluetooth devices connecting, removable drives, and once a
+  week the outline of folder names under Documents, Desktop and Downloads (no file names).
+- Tray icon filled while recording. Upload now, start with Windows, chimes, export, delete,
+  sign out.
+- Cross-device triggers: another device of the same user can ask this PC to mute, unmute, set
+  the volume, turn Wi-Fi or Bluetooth on or off, open a Start-menu app, lock, pause or play,
+  turn notifications off or on, open a document in the user's own folders, or open a web link.
+  Each is spoken and shown in a corner card first (Yes / Not now, or 30 seconds with Cancel).
+- Tasks triggered on the PC: when it locks, unlocks, goes idle, is used again, or the mic or
+  camera turns on, the PC runs the tasks set for that moment, here or on another device, at
+  their level; answers move each task on the same earned-autonomy ladder as the phone. Works
+  offline; the log catches up.
+- Learns weekly app routines on the PC (weekday x hour) once a day; they appear on the web
+  marked "· PC".
+
+## Screen companion (full product, PC)
+- Its own switch, off until turned on; a Companion card from the tray while it is on.
+- Look reads the window the user was working in as text (control names and plain field values,
+  never pixels) and shows what they seem to be doing, next steps and web searches; it looks
+  again by itself when the user settles in a new window. Ask sends a question with it.
+- Do it shows a short plan (press a named control, fill a plain field, move focus, open an https
+  link) and runs it only on Run; Stop ends it at once; every run is logged.
+- Never read or touched: password fields, the lock screen, private browsing windows, banking,
+  payment and sign-in screens, password managers, and the owner's screen-lock tools. Private
+  stops all reading. Nothing is stored on the server.
+
+## Full Android build (full product, flavour `synapse`)
+- Everything in the FYP app, plus switches for screen on and off, notifications (and their text,
+  separately), nearby devices and headphones, movement, media, alarms, installed apps, and call
+  and message metadata (never who or what).
+- More actions: brightness, pause and play, a scheduled SMS, WhatsApp or Telegram message the
+  user wrote, and (from a notification tap) open an app, set an alarm or timer, draft an email,
+  dial a number.
+- Tasks added on the web, aimed at another device, triggered by headphones, charging or class
+  times, or waiting for an earlier task, run on the phone with the same levels, voice, countdown
+  and undo; a task for the PC sends a trigger and learns from its outcome.
+- WhatsApp and Telegram messages are sent by an accessibility service limited to those two
+  apps, turned on from the Message apps row; it presses Send and nothing else, never while the
+  phone is locked.
+
+## FYP Android app (built 2026-12-02; not yet run on a phone or against Supabase)
+- **Sign-in and consent.** Email sign-in (Supabase Auth). Five switches: app use, charging, Do
+  Not Disturb and ringer, location, calendar. Nothing in a category is recorded while it is
+  off; turning one off deletes what is still waiting on the phone.
+- **Recording.** A visible foreground service. App-use sessions (UsageStatsManager), charging,
+  Do Not Disturb and ringer changes, location every 5 minutes (kept on the phone), places by
+  DBSCAN on the phone with names the student can set, calendar entries for a week ahead.
+- **Learning.** Every 6 hours the phone re-learns routines (weekday x hour x place) and tasks
+  ("when in X, the student does Y" for Do Not Disturb and ringer changes) from the last 56 days.
+  A calendar-seeded task (Do Not Disturb in lectures) exists from day one.
+- **Today.** The day's plan: calendar entries, then routines at their usual times. From 07:00
+  the morning plan is sent as a notification once and uploaded as seen.
+- **Learned.** Each task and routine with Yes / No; each task shows its level and an "Up to"
+  cap (suggest, ask first, always).
+- **Automation.** Tasks fire when their condition starts to hold (checked every minute and on
+  arriving or leaving a place): suggest shows a notification; ask first speaks and asks; always
+  speaks, counts down 30 seconds with Cancel, acts, and offers Undo for 10 minutes. Answers move
+  the task up or down the earned-autonomy ladder. Changing the setting back by hand within the
+  undo window counts as an undo.
+- **Study mode.** Days 1–21 show only the Recording tab and nothing acts. From day 22 the plan
+  and tasks appear and automation runs on about half of the days, chosen per student and date.
+- **Export and delete.** Export my data writes every server row and what only the phone holds
+  to one JSON file to save or send. Delete my data removes the account, all server rows and
+  everything on the phone, after a confirmation.
+- **Offline.** Everything above works without a connection; uploads catch up later.
+
+## Connectors beyond Google Calendar (built 2026-12-03, not yet run)
+- **Calendar feeds.** A webcal/https ICS address (a university timetable, any calendar's
+  secret address). Read every 30 minutes into the calendar; weekly classes, time zones, moved
+  and cancelled occurrences handled. Several feeds may be linked.
+- **JSON endpoints.** Any https address that returns a list of things with times; optional
+  token and field mapping. Read every 30 minutes.
+- **Webhooks.** The user gets a URL and a secret (shown once) to paste into a service's
+  automation; each post adds what happened.
+- **MCP.** One tool on an MCP server (Streamable HTTP), called every 30 minutes.
+- **Imports.** An .ics, .csv or .json export from another app; each import is its own
+  connection and can be removed with everything it brought.
+- Only times and titles are kept. Calendars count under calendar consent, the rest under
+  `connector_<type>`; linking turns that on, turning it off or unlinking deletes the data.
+- Web: Documents → Connections (link, sync, remove, import).
+
+## Replanning (full Android, built 2026-12-03)
+- Every 5 minutes the phone checks today's plan against what it saw. A block not started 15
+  minutes after its start moves to now (around classes and calendar events, pushing later
+  blocks); one whose time has passed, or that no longer fits the day, is skipped.
+- Each change is told once by a quiet notification with the tap chime. Today on the phone and
+  the web tags blocks Moved or Skipped; the guide and the end-of-day report see the changes.
+  The morning plan is kept unchanged for measuring accuracy.
+
+## Briefs on the phone and the terrain (built 2026-12-03)
+- The morning brief and end-of-day report arrive as notifications (once each, prompt chime)
+  and sit at the top of Today, drawn over the day's terrain: busy stretches rise as hills,
+  open time is water, a dot marks now. The hills rise in, the water drifts; reduced motion on
+  the web stills both. Same drawing on the web's Today.
+
+## Level history and retrieval (built 2026-12-03)
+- Tasks on the web show each task's last level move and why (earned, cancelled, you).
+- The guide recalls past briefs and timetable entries close to the question, when an
+  embedding endpoint is configured.
+- Exports are recorded (`export_jobs`) and include the new tables.
 
 ## The face (web, built 2026-11-04)
 Synapse's presence on screen: a glowing orb with two eyes. It is always animated: the core

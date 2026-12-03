@@ -292,23 +292,147 @@ policies, and the missing indexes; it also fixes the consent-category and event-
 the FYP definition, carries the face and report rules, and uses the `Projects\Synapse` path.
 The defence outcome (due 2026-11-30) is not recorded here yet.
 
-**Next steps (resume here):**
-1. Apply `0001` and `0002` to a fresh Supabase project (Postgres 15+) and run an RLS test:
-   two users, each unable to read, write or point a row at the other's data; an event insert
-   refused when its category is off; `consent_audit` not writable from a client.
-2. Create the Supabase project first if it does not exist yet.
-3. Scaffold `web/` as Vite + React + Supabase auth around the existing `web/src/face/`, with the
-   face in the guide chat.
-4. Scaffold `android/` (Compose + Supabase client): consent onboarding, UsageStats collector,
-   offline queue.
-5. Rhythm miner (periodic first) and the guide chat Edge Function (model provider per §10).
-6. Remaining living docs: `docs/ARCHITECTURE.md`, `docs/DATA_MODEL.md`, `docs/PRIVACY.md`;
-   diagram sources under `docs/diagrams/`.
+Same day: `backend/tests/rls_check.sql` written (rolls back; run as `postgres` after the
+migrations). Writing it found three faults in `0002`, now fixed: the audit trigger moved to
+AFTER so upserts log no phantom row; the event consent check runs as invoker so it cannot leak
+another user's consent; TRUNCATE revoked from client roles. `0002` also gained the
+`interruption_settings` category, the `interruption` event type and `client_event_id`.
+**Android cycle 1** built in `android/` (see `FILES.md`): sign-in, consent switches, a visible
+foreground collector for Do Not Disturb, ringer and charging changes, app-use sessions from
+UsageStatsManager, a Room queue and an idempotent uploader. Ringer changes **can** be observed
+(`RINGER_MODE_CHANGED_ACTION`), which settles that open question. App name "Routine" and
+package `com.routineaware.app` are placeholders.
+
+**Android cycle 2 (same day):** location and calendar. Phone readings every 5 minutes stay on
+the phone; DBSCAN (eps 50 m, minPts 5) runs on the phone every 6 hours, places keep their ids
+and names across re-runs, and only place visits (entered or left) and the places themselves
+upload (`backend/migrations/0003_places.sql`). Calendar entries (start, end, title) from every
+synced calendar are recorded for a week ahead, and every event's context now carries
+`place_id` and `calendar_state` when those categories are on. Unit tests cover DBSCAN and place
+matching.
+
+**Android cycle 3, part 1 (same day): the learners, as pure, unit-tested Kotlin** in
+`android/app/src/main/java/com/routineaware/app/learn/`. Routine miner: weekday x hour x place,
+recency-weighted day transactions, count >= 3, support >= 0.67, confidence >= 0.6. Task miner:
+the same thresholds over day x 2-hour cells; contexts (place, time bucket, calendar state) may
+leave fields as "any"; subsumed and equivalent rules are merged so the student sees the
+simplest rule. Design choices made here that Chapter Three must state (owner to confirm):
+2-hour buckets; cells, not days, as task transactions (days credited "at home" with actions
+that only happen late at home); task support = share of the action's cells explained by the
+context; equivalent rules shown as calendar, then place, then time. Autonomy ladder as in the
+FYP definition. Uploaded events now stay on the phone for 56 days as learner history.
+
+**Android cycle 3, part 2 (same day): the app is feature-complete for the FYP definition.**
+Learner job (history -> miners -> Room, every 6 hours, verdicts and autonomy kept across
+runs, calendar-seeded lecture task), daily plan (Today tab, 07:00 morning notification, the
+morning plan uploaded as seen), rule engine (suggest / ask first / always with voice, 30 s
+countdown, 10 min undo, every step logged), earned-autonomy wiring, Learned tab (Yes/No and an
+"Up to" cap per task), study mode (21 observation days, then automation on about half the
+days), export to JSON and delete through `backend/functions/delete-account`, sync of routines,
+task rules, the action log and the morning plan (`backend/migrations/0004_learning.sql`). 33
+unit tests pass and the debug APK builds. Nothing has run on a phone or against Supabase yet.
+
+The simulator (objective 5, `android/app/src/test/.../sim/`) found three faults in the task
+miner, now fixed, which Chapter Three must state as design decisions (owner to confirm):
+(1) support as "share of the action's cells explained" discarded every action that has two
+genuine rules (recall 0.25 with no noise), so for tasks support is reported, not required;
+(2) a rule is now dropped beside one that explains all of its evidence unless it is 0.1 more
+confident (the minimum-improvement constraint), which removed redundant "in hall A" rules and
+chance slices of the lecture rule; (3) confidence now counts episodes (runs of cells where the
+context holds) with the action in the first cell, as the engine acts, not cells, which had
+halved on-arrival rules when a stay crossed a bucket edge. Also fixed: accepting a suggestion
+now counts as an observed occurrence, otherwise a task always accepted from its notification
+never reached ask-first. Results (`docs/evaluation/simulation/`, 20 seeds per level): task-rule
+recall 1.00 at noise 0 to 0.2, 0.86 at 0.3, 0.58 at 0.4; precision 1.00, 0.99, 0.98, 0.60,
+0.45. Earned autonomy (56 episodes, 200 runs): a task wanted 95% of the time ends 62%
+automated; one wanted 50% or 20% of the time is run against the student's wishes in 0.1% and
+0% of unwanted episodes, against 90% and 74% for a fixed three-yes threshold.
+
+**2026-12-02 — the owner ordered the full Synapse product built.** The FYP Android build stays
+as the submission; the full product is built around it in stages: (1) Windows PC agent, (2)
+cross-device triggers, (3) web dashboard with the face, (4) full Android as a second build of
+the same project (all phone categories, more actions, triggers), (5) guide chat, documents,
+connectors, briefs, (6) extended automation and the screen companion.
+**Stages 1–2 (PC side) built:** `pc/` (C# .NET 8 tray agent, the eight PC categories, offline
+queue, upload; 11 tests pass) and `backend/migrations/0005_cross_device.sql` (`device_triggers`
+over Realtime, `rule_dependencies`), with the PC receiving and running triggers. Not run
+against Supabase yet. The PC agent language is now settled as C# .NET.
+
+**2026-12-02 (later) — stages A to E of the full product built.** Everything compiles; unit
+tests pass (PC 35, both Android flavours, Deno companion tests); nothing has run against a
+Supabase project, a phone or a model key yet.
+- A. Web dashboard `web/` (Vite, React, TypeScript): Today, Tasks, Activity, Devices, Guide,
+  Documents, Account; live through Realtime; `?demo` for a look without a project.
+- B. Full Android: `synapse` flavour (FYP build unchanged behind `EditionApi` and
+  `BuildConfig.FULL`), all phone categories, more actions, `WideEngine`/`WideSync` for tasks the
+  FYP engine does not run, cross-device triggers both ways, web edits and consent adopted.
+- C. PC rule engine for PC events, PC-originated triggers, PC routine learning, consent adopted
+  from the web, connected devices and the folder outline; six more PC actions.
+- D. Edge Functions: guide, briefs (hourly cron), timetable reading, Google Calendar (OAuth,
+  sync, unlink), delete-account extended; migration `0006`; `backend/cron/schedules.sql`.
+- E. Screen companion on the PC (UI Automation text, never pixels; `companion` function; plans
+  run only on Run) and WhatsApp/Telegram sending on Android (`ChatSender`, scoped to those apps).
+- Design: soft, minimal UI on all three (lavender ground, white rounded cards, pill buttons,
+  navy accent; top pill navigation on the web), sleek motion, and the same four synthesised
+  chimes everywhere (owner's requests, 2026-12-02).
+- Decision: the companion and every PC action never read or touch the owner's screen-lock
+  tools (HopeWatch, HopeGuard), banking, payment or sign-in screens, or password managers.
+
+**2026-12-03 — the remaining items built.** Everything compiles and the unit tests pass (PC 35,
+both Android flavours including 7 replanning/terrain tests, Deno 11: connectors 9 and companion
+2). Still nothing has run against Supabase, a phone or a model key.
+- Replanning (full Android): `learn/Replan.kt` moves a late block to now (5-minute steps,
+  around calendar blocks, pushing later blocks), skips one whose time is over or no longer fits;
+  `wide/Replanner.kt` runs it every 5 minutes against what the phone saw, notifies each change
+  once, and uploads `plans.replanned_items` beside the untouched morning plan. Today (phone and
+  web) shows Moved/Skipped tags; the guide and briefs see the changes.
+- Briefs on Android: `wide/Briefs.kt` pulls the day's briefs with each sync and notifies each
+  once; Today shows the brief over the terrain (`ui/Terrain.kt`; the web has the same drawing in
+  `web/src/components/Terrain.tsx`): busy time rises as hills, open time is water, a dot is now.
+- Migration `0007_remaining.sql`: replanned columns, `rule_level_history` (trigger-written,
+  reasons learned/threshold/cancel/user; shown on the web Tasks page), more connector providers
+  and `connector_tokens.endpoint/secret`, `events.connector_account_id` (unlinking removes the
+  data), `export_jobs`, and retrieval (`embeddings.source_ref`, HNSW index, `match_embeddings`).
+- Connectors: calendar feeds (ICS with recurrence, time zones, exceptions), JSON endpoints,
+  webhooks (per-account secret kept as a hash), one MCP tool over Streamable HTTP, and imports
+  (.ics, .csv, .json). Functions `connector-link`, `connector-pull` (30-minute cron),
+  `connector-webhook` (`--no-verify-jwt`), `import-data`; shared `_shared/connectors.ts` with
+  the request-forgery guard. Web Documents has a Connections section.
+- Guide retrieval: `embed` function (hourly) embeds briefs and the timetable through any
+  OpenAI-compatible endpoint (`EMBEDDING_*` secrets; optional); the guide adds the nearest five.
+
+**Full-product next steps (continue here):**
+1. Create the Supabase project, apply `0001`–`0007`, run `backend/tests/rls_check.sql` (now
+   with 0006 and 0007 checks), create the private `documents` bucket (0006 does it), deploy every
+   function (`google-callback` and `connector-webhook` with `--no-verify-jwt`), set secrets: `ALLOWED_ORIGIN`,
+   `ALLOWED_RETURN_ORIGINS`, `CRON_SECRET`, `OAUTH_STATE_SECRET`, `GOOGLE_CLIENT_ID`,
+   `GOOGLE_CLIENT_SECRET`, `LLM_PROVIDER` and its key (check the provider's data terms first),
+   optionally `EMBEDDING_BASE_URL`, `EMBEDDING_API_KEY`, `EMBEDDING_MODEL` (1536 dimensions);
+   put `project_url` and `cron_secret` in Vault and run `backend/cron/schedules.sql`.
+2. Web: `.env` from `.env.example`, `npm run dev`; PC: `appsettings.local.json`; phone:
+   `local.properties`, install `app-synapse-debug.apk`. Walk through every page and action.
+3. Try the chat sender on real WhatsApp and Telegram builds (their Send button ids and
+   descriptions can change between versions) and the companion on common apps.
+4. Try a real university ICS feed, a webhook (e.g. from a fitness app's automation) and an MCP
+   server; tune the replanning grace (15 minutes) once real days are seen.
+5. Nothing on the original full-scope list is left unbuilt; what remains is running it.
+
+**FYP next steps (resume here):**
+1. Create the Supabase project (Postgres 15+), apply `0001` to `0004` (and `0005` for the full product), run
+   `backend/tests/rls_check.sql`, and deploy `backend/functions/delete-account`.
+2. Put `supabase.url` and `supabase.anonKey` in `android/local.properties`, install the debug
+   APK on a real phone, and walk through: consent, usage access, location "all the time",
+   calendar, Do Not Disturb access, a manual Do Not Disturb change, upload, export, delete.
+   Measure battery over a day with 5-minute readings.
+3. Pilot with 2–3 students for a week (thresholds frozen afterwards), then the six-week study.
+4. StudentLife: check the terms of use, then run the miners on it as the second evaluation.
+5. Chapter Three (design and method, including the three task-miner decisions above and the
+   simulation design) and Chapter Four (simulation results now; study results later).
+6. Diagram sources under `docs/diagrams/` (architecture, data flow, rule engine states).
 
 ## 10. Open items to confirm with the owner (not blockers)
 - Final project name (placeholder "Synapse").
-- PC agent language: C# on .NET (suggested — reaches Windows APIs directly) or Electron/Tauri
-  (reuses React). The PC agent is core now, not phase 2.
+- PC agent language: settled 2026-12-02 as C# on .NET 8 (`pc/`).
 - Supabase free vs paid tier: logging everything for 20–30 participants over weeks outgrows the
   500 MB free database unless only sessions/summaries upload (Pro is about $25/month, 8 GB).
 - Whether the university requires ethics approval for the participant study.

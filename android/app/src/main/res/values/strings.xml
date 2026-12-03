@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Placeholder name; the project's final name is still open. Never "Synapse" in the FYP. -->
+    <string name="app_name">Routine</string>
+
+    <string name="cat_app_use">App use</string>
+    <string name="cat_device_power">Charging</string>
+    <string name="cat_interruption">Do Not Disturb and ringer</string>
+    <string name="cat_location">Location</string>
+    <string name="cat_calendar">Calendar</string>
+    <string name="chimes">Chimes</string>
+    <string name="open">Open</string>
+    <string name="moved">Moved</string>
+    <string name="skipped">Skipped</string>
+    <string name="plan_moved">Plan moved</string>
+    <string name="plan_skipped">%1$s skipped</string>
+    <string name="morning_brief">Morning</string>
+    <string name="evening_brief">Today</string>
+    <string name="cat_screen_state">Screen on and off, unlocks</string>
+    <string name="cat_notifications_meta">Notifications</string>
+    <string name="cat_notifications_text">Notification text</string>
+    <string name="cat_nearby_devices">Wi-Fi, Bluetooth, headphones</string>
+    <string name="cat_movement">Movement</string>
+    <string name="cat_media">Media playing</string>
+    <string name="cat_alarms">Alarms</string>
+    <string name="cat_installed_apps">Installed apps</string>
+    <string name="cat_call_sms_meta">Calls and messages</string>
+
+    <string name="location_access">Location access</string>
+    <string name="location_always">Location all the time</string>
+    <string name="calendar_access">Calendar access</string>
+    <string name="places">Places</string>
+    <string name="unnamed_place">Unnamed place</string>
+    <string name="rename">Rename</string>
+    <string name="name">Name</string>
+    <string name="save">Save</string>
+    <string name="cancel">Cancel</string>
+
+    <string name="recording">Recording</string>
+    <string name="email">Email</string>
+    <string name="password">Password</string>
+    <string name="sign_in">Sign in</string>
+    <string name="create_account">Create account</string>
+    <string name="sign_out">Sign out</string>
+    <string name="continue_">Continue</string>
+    <string name="check_email">Check your email to confirm the account, then sign in.</string>
+    <string name="not_configured">Server not set up.</string>
+    <string name="usage_access">Usage access</string>
+    <string name="allow">Allow</string>
+    <string name="waiting">Waiting to upload</string>
+    <string name="last_upload">Last upload</string>
+    <string name="never">Never</string>
+    <string name="upload_now">Upload now</string>
+
+    <string name="tab_today">Today</string>
+    <string name="tab_learned">Learned</string>
+    <string name="routines">Routines</string>
+    <string name="tasks">Tasks</string>
+    <string name="yes">Yes</string>
+    <string name="no">No</string>
+    <string name="level_suggest">Suggest</string>
+    <string name="level_ask_first">Ask first</string>
+    <string name="level_always">Always</string>
+    <string name="up_to">Up to</string>
+    <string name="during_calendar">During calendar events</string>
+    <string name="outside_calendar">Outside calendar events</string>
+
+    <string name="channel_tasks">Tasks</string>
+    <string name="channel_suggestions">Suggestions</string>
+    <string name="act_dnd_on">Do Not Disturb on</string>
+    <string name="act_dnd_off">Do Not Disturb off</string>
+    <string name="act_ringer_silent">Ringer silent</string>
+    <string name="act_ringer_vibrate">Ringer on vibrate</string>
+    <string name="act_ringer_normal">Ringer on</string>
+    <string name="btn_turn_on">Turn on</string>
+    <string name="btn_yes">Yes</string>
+    <string name="btn_not_now">Not now</string>
+    <string name="btn_undo">Undo</string>
+    <string name="in_30_seconds">In 30 seconds</string>
+    <string name="speak_in_30_seconds">%1$s in 30 seconds</string>
+    <string name="dnd_access">Do Not Disturb access</string>
+
+    <string name="study">Study</string>
+    <string name="study_day">Day %1$d</string>
+    <string name="export_data">Export my data</string>
+    <string name="delete_data">Delete my data</string>
+    <string name="delete_confirm">Delete everything recorded on this phone and on the server, and the account?</string>
+    <string name="delete">Delete</string>
+</resources>

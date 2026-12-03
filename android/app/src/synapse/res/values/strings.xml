@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Synapse</string>
+    <string name="chat_sender_label">Synapse messages</string>
+    <string name="chat_sender_description">Presses Send on WhatsApp and Telegram messages you scheduled. It works only in those two apps.</string>
+    <string name="message_apps">Message apps</string>
+</resources>

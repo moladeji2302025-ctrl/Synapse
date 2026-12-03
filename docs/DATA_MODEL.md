@@ -62,7 +62,7 @@ Indexes built: events by `(user_id, ts)` and `(user_id, type, ts)`; edges by `(u
 weight desc)`; rhythms by `(user_id, confidence desc)`.
 
 ## 4. Fixes made in `0002` **[Written 0002, untested until a Supabase project exists]**
-Items 1 to 7 are in `backend/migrations/0002_harden.sql`. Items 8 to 10 are not yet written.
+Items 1 to 8 are in `backend/migrations/0002_harden.sql`. Items 9 and 10 are not yet written.
 Item 6 is implemented as an immutable function `consent_category_valid()` with a check
 constraint (so `connector_<name>` stays open-ended) instead of a lookup table. Item 2 needed a
 new required column, `events.category`, set by the client; the trigger refuses the insert unless
@@ -97,37 +97,74 @@ password, PIN, card, clipboard and typed-text keys, and keeps notification `text
 10. **Vector index.** Add an HNSW or IVFFlat index on `embeddings.embedding` after the
     embedding size is fixed. **[Proposed]**
 
-## 5. Planned tables for the full product **[Proposed]**
-Names and shapes are a starting design. Every table has `user_id`, row-level security and
-cascade deletion like the built tables.
+## 4a. Learning tables (`0004_learning.sql`) **[Written for the FYP, untested until a Supabase project exists]**
+The FYP app learns and acts on the phone; these tables receive its results for the student's
+records and for the evaluation. Ids are chosen on the phone (name-based UUIDs for routines and
+tasks, so re-learning keeps them) and rows are upserted on `id`.
+
+| Table | Key columns |
+| --- | --- |
+| `routines` | `activity` (`app:<package>` or `place:<place id>`), `weekday` (ISO), `hour`, `place_id`, `support`, `confidence`, `count`, `median_minute`, `median_duration_min`, `active`, `verdict` (confirmed, rejected), `updated_at` |
+| `task_rules` | `action` (dnd_on, dnd_off, ringer_silent, ringer_vibrate, ringer_normal), context `place_id` / `bucket` / `calendar_busy` (null = any), `source` (learned, seeded), `support`, `confidence`, `count`, `level`, `max_level` (the student's cap), `accepted`, `rejected`, `observed`, `locked_until`, `active`, `verdict` |
+| `action_log` | `rule_id`, `device_id` (owner-scoped foreign keys, set null on delete), `action`, `level`, `outcome` (suggested, asked, announced, accepted, rejected, cancelled, executed, undone, expired, failed, withheld, manual), `condition_met_at`, `at`, `place_id`, `study_day`, `automation_on` |
+| `plans` (new columns) | `study_day`, `automation_on`; the morning plan's `items` hold `start`, `end`, `label`, `source` (calendar, routine), `routine_id`, `confidence` |
+
+The phone keeps the same three tables in Room (`learn/Store.kt`) with an `uploaded` mark, so
+everything works offline and uploads later. Task rules upload before the log, since a log row
+may only name a rule the server already has.
+
+## 5. Full product tables (`0005`, `0006`) **[Written, untested until a Supabase project exists]**
+Every table has `user_id`, owner-only row-level security and cascade deletion like the others.
+The full product reuses the FYP's `task_rules` and `action_log` rather than a separate
+`automation_rules` table.
 
 | Table | Purpose | Key columns |
 | --- | --- | --- |
-| `places` | Named places from clustering | `id`, `label` (set by the user), `centre` (lat, lon), `radius_m`, `created_at` |
-| `automation_rules` | A learned or seeded task as an event, condition, action rule | `id`, `source` (learned, seeded, user), `trigger`, `conditions` jsonb, `action` jsonb, `level` (suggest, ask_first, always), `accepted`, `rejected`, `observed`, `locked_until`, `version`, `deleted_at` |
-| `rule_dependencies` | Precondition edges between rules | `rule_id`, `needs_rule_id`, `expires_after_s` |
-| `rule_level_history` | Why and when a level changed | `rule_id`, `from_level`, `to_level`, `reason` (threshold, cancel, undo, user), `at` |
-| `action_log` | Every announced and executed action | `id`, `rule_id`, `device_id`, `announced_at`, `outcome` (executed, cancelled, expired, failed), `executed_at`, `condition_met_at` |
-| `device_triggers` | Cross-device trigger messages | `id`, `source_device_id`, `target_device_id`, `rule_id`, `created_at`, `delivered_at`, `expires_at` |
-| `connector_accounts` | A linked outside service | `id`, `kind`, `route` (mcp, oauth, webhook, import), `status`, `scopes`, `linked_at`; tokens are not stored here |
-| `connector_secrets` | Tokens, server-side only | Not readable by any client role; reached by Edge Functions or a vault |
-| `documents` | Files the user provides for extraction | `id`, `kind` (timetable), `extracted` jsonb, `reviewed_at` |
-| `briefs` | Morning briefs and end-of-day reports | `id`, `kind`, `for_date`, `content` jsonb, `generated_at` |
-| `export_jobs` | A request to export or delete data | `id`, `kind` (export, delete), `status`, `requested_at`, `finished_at` |
+| `device_triggers` (0005) | One device asks another of the same user to act; Realtime | `source_device_id`, `target_device_id`, `rule_id`, `action` (`action_valid`), `params` (`params_safe`), `level`, `created_at`, `expires_at` (10 min), `delivered_at`, `done_at`, `outcome` (executed, cancelled, rejected, failed, expired) |
+| `rule_dependencies` (0005) | A task waits for another | `rule_id`, `needs_rule_id`, `expires_after_s`; cycles refused |
+| `task_rules` (0006 columns) | Tasks from any source on any device | `source` + `user`; `action` from `action_valid`; `target_device_id` (null = the device that learned it); `params`; `condition` (`{"event": ...}`: arrive, leave, headphones_on/off, charging, class_start, class_end, pc_locked, pc_unlocked, pc_idle, pc_active, meeting_start); `edited_at` (set by the web; the owning device adopts it) |
+| `routines` (0006 column) | | `edited_at`; PC routines use `activity` `pc_app:<process>` |
+| `documents` | Files the user gives (timetables, outlines); the file is in Storage | `name`, `kind`, `storage_path` (must start with `<user id>/`), `mime`, `size_bytes` (≤ 20 MB), `status`, `extracted` |
+| `timetable_entries` | Classes read from a document or typed in | `document_id`, `title`, `code`, `weekday`, `start_time`, `end_time` (> start), `location`, `kind`, `active` |
+| `connector_accounts` | A linked service (Google Calendar) | `provider`, `account_label`, `status`, `last_sync`; clients may read and delete, not insert or update |
+| `connector_tokens` | Its tokens | No client privilege at all; Edge Functions only |
+| `calendar_events` | Events pulled from a linked calendar | `account_id`, `external_id`, `title`, `starts_at`, `ends_at`, `all_day`, `location`, `busy`; refused without calendar consent; deleted when it goes off |
+| `guide_messages` | The guide chat | `role` (user, assistant), `content`; a restrictive policy lets clients write only `user` |
+| `briefs` | Morning brief and end-of-day report | `brief_date`, `kind`, `content`, `data`; written by the function only |
+| `user_settings` | Time zone and brief times | `timezone`, `morning_brief`, `evening_brief`, `briefs_on` |
 
-Notes on the key ones:
-- **`automation_rules.level`, `accepted`, `rejected`.** The acceptance estimate is computed from
-  these counts, `(accepted + 1) / (accepted + rejected + 2)`, and is not stored. A rule moves to
-  ask first after three observed events and to always when the estimate is at least 0.85 with
-  at least six answers; a cancel or undo drops it one level and sets `locked_until` a week
-  ahead. These starting thresholds come from the final year project design and are tuned in
-  simulation.
+Checks shared by `task_rules` and `device_triggers`: `action_valid` (one list of phone and PC
+actions, plus `whatsapp_send` and `telegram_send`), `params_safe` (never password, pin,
+passcode, cvv, card_number, command, script, shell, args, arguments, payment, amount), links
+http(s) only, and `message_params_valid` (a message names one recipient, 3–64 characters, and
+1–1000 characters of the user's text). New event types: `device`, `drives`, `folders`,
+`companion`. Storage bucket `documents` (private, 20 MB) with policies by the first folder name.
+
+`0007_remaining.sql` **[Written, untested until a Supabase project exists]**:
+
+| Table / change | Purpose | Key fields |
+|---|---|---|
+| `plans` + | The day as the phone replanned it | `replanned_items` (array; each item has `state` planned/started/moved/skipped and `planned_start`), `replanned_at` |
+| `rule_level_history` | Why a task's level moved; trigger-written, owner read-only | `rule_id`, `from_level`, `to_level`, `reason` (learned, threshold, cancel, user), `at` |
+| `connector_accounts` + | Providers `google_calendar` (one per user, partial unique index), `ics_feed`, `json_api`, `webhook`, `mcp`, `import` | `config` (visible, never secrets: field mapping, tool name), `last_error` |
+| `connector_tokens` + | Still unreadable by clients | `endpoint` (https only), `secret` (API token, or the webhook secret's SHA-256) |
+| `events` + | Tie connector data to its account | `connector_account_id` (cascade on unlink) |
+| `export_jobs` | A record of each export | `client`, `status`, `tables`, `rows` |
+| `embeddings` + | Retrieval for the guide; server-written only | `source` (event, note, brief, document, timetable), `source_ref` (unique per user and source), HNSW cosine index, `match_embeddings(query, k)` |
+
+Turning a `connector_<type>` category off deletes its events (trigger), as calendar consent
+does for `calendar_events`.
+
+Notes:
+- **Autonomy.** The acceptance estimate is computed from the counts,
+  `(accepted + 1) / (accepted + rejected + 2)`, and is not stored. A task moves to ask first
+  after three observed events and to always when the estimate is at least 0.85 with at least six
+  answers; a cancel or undo drops it one level and sets `locked_until` a week ahead. The phone
+  and the PC run the same ladder and write it back to `task_rules`.
 - **`action_log`** is the source for acceptance, cancellation, false-trigger and trigger-delay
-  results. `condition_met_at` to `executed_at` is the latency.
-- **`device_triggers`** carries cross-device delay: the source rule's firing time to the
-  target's `executed_at` in `action_log`.
-- **Secrets.** `connector_secrets` has row-level security enabled and no policy for client
-  roles, so only server code with the right key can read it.
+  results. Companion runs are logged with `action` `companion_steps`.
+- **`device_triggers`** carries cross-device delay: `created_at` to `done_at`; the sending device
+  logs the outcome in `action_log`.
 
 ## 6. Consent categories **[Proposed]**
 One list, used by `consent_settings`, the event check, the on-screen switches and the audit.
@@ -146,6 +183,7 @@ One list, used by `consent_settings`, the event check, the on-screen switches an
 | Android | `alarms` | Alarms set |
 | Android | `installed_apps` | Which apps are installed |
 | Android | `call_sms_meta` | Call and message metadata; no content |
+| Android | `interruption_settings` | Do Not Disturb and ringer changes (the FYP task learner's input) |
 | PC | `pc_active_window` | Active application and window title |
 | PC | `pc_power_state` | Start-up, shut-down, sleep, wake, lock |
 | PC | `pc_presence` | Idle versus active; never keys |
@@ -156,7 +194,7 @@ One list, used by `consent_settings`, the event check, the on-screen switches an
 | PC | `pc_av_in_use` | Whether the microphone or camera is in use; never captured |
 | Shared | `calendar` | Calendar entries read for state and fixed events |
 | Shared | `connector_<name>` | One category per linked service, for example `connector_google_calendar` |
-| Later | `screen_companion` | Screen reading, its own switch, visible while on |
+| PC | `screen_companion` | The screen companion reading the window being worked in, as text; its own switch, visible while on |
 
 Never a category, on any account: typing, clipboard contents, passwords, PINs, card numbers.
 
@@ -186,12 +224,18 @@ Never a category, on any account: typing, clipboard contents, passwords, PINs, c
 
 ## 9. Export and deletion
 - **Export.** One job gathers every user-owned table into a downloadable archive (JSON per
-  table, plus CSV for events) and records the request in `export_jobs`.
+  table) and records the request in `export_jobs` (built on the web; the phone and PC export
+  the same tables).
 - **Delete.** Deleting the user cascades through every table. A narrower delete removes one
   category's events, or one connector's data and tokens. Deleting a rule keeps its history only
   as long as the user's retention choice allows.
 - **Withdrawal.** Turning a category off stops new capture at once and offers to delete what
   that category already stored.
+
+**As built in the FYP app.** Export reads every user table through PostgREST with the user's
+own token (so RLS limits it to their rows), adds what only the phone holds (raw location
+readings and unsent events), and shares one JSON file. Delete calls the `delete-account` Edge
+Function, which deletes the auth user (cascading through every table), then wipes the phone.
 
 ## 10. Evaluation data
 | Result | Where it comes from |
@@ -203,15 +247,22 @@ Never a category, on any account: typing, clipboard contents, passwords, PINs, c
 | Cross-device delay | `device_triggers` with the target's `action_log` |
 | Offline firing | `action_log` entries made while the device had no connection, uploaded later |
 
+FYP mapping: routine precision and recall from `routines.verdict`; task-rule precision from
+`task_rules.verdict`; acceptance, cancellation and undo by level from `action_log.outcome` and
+`level`; trigger delay from `condition_met_at` to the `executed` row's `at`; automation-on
+versus automation-off days from `action_log.automation_on` and `plans.automation_on`;
+simulation results in `docs/evaluation/simulation/`.
+
 ## 11. Migration plan
 | Migration | Content |
 | --- | --- |
 | `0001` | Initial schema **[Built]** |
 | `0002` | Hardening from section 4 **[Written, untested]** |
-| `0003` | `places`, `automation_rules`, `rule_dependencies`, `rule_level_history`, `action_log` **[Proposed]** |
-| `0004` | `device_triggers` and Realtime policies **[Proposed]** |
-| `0005` | `connector_accounts`, `connector_secrets`, `documents` **[Proposed]** |
-| `0006` | `briefs`, `export_jobs`, vector index **[Proposed]** |
+| `0003` | `places` **[Written, untested]** |
+| `0004` | FYP learning tables: `routines`, `task_rules`, `action_log`, study fields on `plans` **[Written, untested]**; the full product's `automation_rules`, `rule_dependencies` and `rule_level_history` move to a later migration |
+| `0005` | `device_triggers` (Realtime) and `rule_dependencies` (full product) **[Written, untested]** |
+| `0006` | Full product: action and parameter checks, task targets and conditions, documents, timetable, connectors and tokens, calendar events, guide, briefs, user settings, new event types, Storage bucket **[Written, untested]** |
+| `0007` | Replanned plans, `rule_level_history`, connector providers, `export_jobs`, retrieval index **[Written, untested]** |
 
 Test every migration against a fresh Supabase project and check that one user cannot read
 another's rows through any table, view or function.

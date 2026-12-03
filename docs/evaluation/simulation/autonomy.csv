@@ -1,0 +1,17 @@
+policy,want_rate,episodes,runs,taps_per_wanted,automated_share,wrong_per_unwanted
+earned,0.950,56,200,0.383,0.617,0.640
+earned,0.800,56,200,0.924,0.076,0.119
+earned,0.500,56,200,1.000,0.000,0.001
+earned,0.200,56,200,1.000,0.000,0.000
+never_escalate,0.950,56,200,1.000,0.000,0.000
+never_escalate,0.800,56,200,1.000,0.000,0.000
+never_escalate,0.500,56,200,1.000,0.000,0.000
+never_escalate,0.200,56,200,1.000,0.000,0.000
+fixed_threshold,0.950,56,200,0.057,0.943,0.884
+fixed_threshold,0.800,56,200,0.067,0.933,0.933
+fixed_threshold,0.500,56,200,0.110,0.890,0.895
+fixed_threshold,0.200,56,200,0.282,0.718,0.743
+always_from_start,0.950,56,200,0.000,1.000,0.945
+always_from_start,0.800,56,200,0.000,1.000,1.000
+always_from_start,0.500,56,200,0.000,1.000,1.000
+always_from_start,0.200,56,200,0.000,1.000,1.000
