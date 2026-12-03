@@ -11,6 +11,13 @@
     <string name="chimes">Chimes</string>
     <string name="open">Open</string>
     <string name="moved">Moved</string>
+    <string name="now_tag">Now</string>
+    <string name="greeting_morning">Good morning</string>
+    <string name="greeting_afternoon">Good afternoon</string>
+    <string name="greeting_evening">Good evening</string>
+    <string name="stat_left">Left today</string>
+    <string name="stat_next">Next</string>
+    <string name="stat_none">Nothing</string>
     <string name="skipped">Skipped</string>
     <string name="plan_moved">Plan moved</string>
     <string name="plan_skipped">%1$s skipped</string>

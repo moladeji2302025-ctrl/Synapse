@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<!-- Hosts the shared face (face.js and moods.js, copied from web/src/face at build time) in the
+     phone app's WebView. Transparent, so the app's own card shows behind it.
+     The app calls setMood(name), setLevel(v) and play(name). -->
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: transparent; -webkit-tap-highlight-color: transparent; }
+  #face { position: absolute; inset: 0; width: 100%; height: 100%; }
+</style>
+</head>
+<body>
+<div id="face"></div>
+<script type="module">
+  import { createFace } from './face.js';
+  const mood = new URLSearchParams(location.search).get('mood') || 'idle';
+  const face = createFace(document.getElementById('face'), { mood });
+  window.setMood = (m) => { if (face.mood !== m) face.setMood(m); };
+  window.setLevel = (v) => face.setLevel(v);
+  window.play = (n) => face.play(n);
+  document.getElementById('face').addEventListener('click', () => face.play('hop'));
+</script>
+</body>
+</html>

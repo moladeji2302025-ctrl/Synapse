@@ -46,7 +46,7 @@ public sealed class TrayApp : ApplicationContext
         _companionItem.Visible = _g.Session.Current is not null && _g.Consent.IsEnabled(PcCategory.ScreenCompanion);
     }
 
-    private void Open()
+    internal void Open()
     {
         if (_settings is { IsDisposed: false })
         {

@@ -136,21 +136,32 @@ function SignIn() {
   async function google() {
     setBusy(true);
     setError(null);
+    // Ask Auth first, so a project without Google switched on gives a plain message here instead
+    // of a raw error page from the provider redirect.
+    const url = import.meta.env.VITE_SUPABASE_URL as string, key = import.meta.env.VITE_SUPABASE_ANON_KEY as string;
+    const enabled = await fetch(`${url}/auth/v1/settings`, { headers: { apikey: key } })
+      .then(r => r.json()).then(s => Boolean(s?.external?.google)).catch(() => true);
+    if (!enabled) { setError("Google sign-in isn't turned on yet"); setBusy(false); return; }
     const { error } = await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + location.pathname } });
     if (error) { setError(error.message); setBusy(false); }
   }
 
   return (
-    <Centered>
-      <div className="signin-orb"><Face mood={error ? 'concerned' : busy ? 'thinking' : 'greeting'} /></div>
-      <form className="card signin" onSubmit={e => { e.preventDefault(); submit(false); }}>
+    <div className="signin-split">
+      <div className="signin-face">
+        <Face mood={error ? 'concerned' : busy ? 'thinking' : 'greeting'} size={340} />
+        <div className="word">Synapse</div>
+      </div>
+      <form className="signin-form" onSubmit={e => { e.preventDefault(); submit(false); }}>
+        <h1>Welcome</h1>
+        <button type="button" className="quiet google" disabled={busy} onClick={google}><GoogleMark /> Continue with Google</button>
+        <div className="or"><span>or</span></div>
         <input type="email" placeholder="Email" autoComplete="username" value={email} onChange={e => setEmail(e.target.value)} required />
         <input type="password" placeholder="Password" autoComplete="current-password" value={password} onChange={e => setPassword(e.target.value)} required />
         {error && <div className="error">{error}</div>}
         <button disabled={busy}>Sign in</button>
-        <button type="button" className="quiet" disabled={busy} onClick={() => submit(true)}>Create account</button>
-        <button type="button" className="quiet google" disabled={busy} onClick={google}><GoogleMark /> Continue with Google</button>
+        <button type="button" className="link" disabled={busy} onClick={() => submit(true)}>Create account</button>
       </form>
-    </Centered>
+    </div>
   );
 }

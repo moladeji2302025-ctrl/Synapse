@@ -69,6 +69,15 @@ kotlin {
     compilerOptions { jvmTarget.set(JvmTarget.JVM_17) }
 }
 
+// The face is the web's own face.js and moods.js, copied into the full build's assets so the phone
+// runs the same code as the web and the PC (never copied into the FYP build).
+val copyFace by tasks.registering(Copy::class) {
+    from(rootProject.file("../web/src/face")) { include("face.js", "moods.js") }
+    into(layout.buildDirectory.dir("generated/face/face"))
+}
+android.sourceSets.getByName("synapse").assets.srcDir(layout.buildDirectory.dir("generated/face"))
+tasks.configureEach { if (name.startsWith("merge") && name.endsWith("SynapseAssets")) dependsOn(copyFace) }
+
 dependencies {
     implementation("androidx.core:core-ktx:1.17.0")
     implementation("androidx.activity:activity-compose:1.11.0")

@@ -6,7 +6,20 @@ const at = (h: number, m = 0, dayOffset = 0) => { const d = new Date(); d.setDat
 const wd = ((new Date().getDay() + 6) % 7) + 1;
 const ago = (min: number) => new Date(Date.now() - min * 60_000).toISOString();
 
+// A week of app use: a few sessions a day, so the charts have something to draw.
+const session = (app: string, dayOffset: number, h: number, m: number, minutes: number) => {
+  const start = new Date(); start.setDate(start.getDate() + dayOffset); start.setHours(h, m, 0, 0);
+  const t = start.getTime();
+  return { type: 'app_use', app, ts: start.toISOString(), payload: { started: t, ended: t + minutes * 60_000, duration_s: minutes * 60 } };
+};
+const usage = [-6, -5, -4, -3, -2, -1, 0].flatMap((d, i) => [
+  session('code', d, 9, 10, 40 + i * 9), session('chrome', d, 10, 5, 25 + (i % 3) * 12), session('code', d, 11, 0, 20),
+  session('com.whatsapp', d, 13, 15, 12 + i), session('spotify', d, 14, 0, 30), session('winword', d, 15, 10, 35 + (i % 2) * 20),
+  session('chrome', d, 16, 30, 28),
+].filter(s => d < 0 || new Date(s.ts).getTime() < Date.now()));
+
 export const DEMO: Record<string, Record<string, unknown>[]> = {
+  events: usage,
   places: [{ id: 'p1', label: 'Library' }, { id: 'p2', label: 'Hall' }, { id: 'p3', label: 'Lecture theatre' }],
   devices: [
     { id: 'd1', platform: 'android', name: 'Pixel 8', created_at: ago(9000), last_seen: ago(48), online_until: ago(43) },

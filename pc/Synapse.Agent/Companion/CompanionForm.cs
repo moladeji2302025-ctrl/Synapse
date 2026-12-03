@@ -34,7 +34,7 @@ public sealed class CompanionForm : Form
         PlaceholderText = "Ask", BorderStyle = BorderStyle.FixedSingle, Font = new Font("Segoe UI Variable Text", 10.5f),
         Dock = DockStyle.Fill,
     };
-    private readonly Button _private;
+    private readonly SoftButton _private;
     private Mood _mood = Mood.Idle;
     private double _t;
     private double _squash;             // follow-through after a mood change

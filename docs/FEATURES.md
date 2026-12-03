@@ -14,6 +14,14 @@ has yet run against a real Supabase project, on a phone, or with a real language
   (something needs you), done, soft (cancelled, declined, undone) and tap. A Chimes or Sound
   switch on each turns them off. Reduced-motion settings are respected on the web.
 
+## One dashboard look on every device (built 2026-12-03)
+The PC window, the web and the full phone build share one layout: the indigo face card (greeting,
+date), four stat cards (screen time with a seven-day line, longest focus, apps used, done or
+waiting), an active-time chart and top apps, then the day's timeline and the devices. The face is
+the same `face.js` everywhere (WebView2 on the PC, a WebView on the phone). The phone shows the face,
+two stat cards and the timeline; its screen-time charts need the phone's own usage data and are
+not built yet.
+
 ## Web dashboard (full product)
 - Sign-in, then Today, Tasks, Activity, Devices, Guide, Documents and Account.
 - **Today:** the morning brief, the day's plan merged with classes and calendar events, what was

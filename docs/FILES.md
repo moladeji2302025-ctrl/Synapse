@@ -6,6 +6,8 @@ File-by-file living doc. Update it every build.
 - `README.md` — what Synapse is and the hard rules, in brief.
 - `CLAUDE.md` — standing instructions for every agent working in this repo.
 - `.gitignore` — keeps secrets, builds and local tooling out of git.
+- `supabase/config.toml` — Supabase CLI settings for deploying the Edge Functions from `backend/functions/` (entrypoints, which ones skip the JWT check).
+- `.mcp.json` — the Supabase MCP server for this project. `.claude/skills/` and `skills-lock.json` — Supabase's two agent skills.
 
 ## backend/
 - `migrations/0001_init.sql` — initial Postgres schema: devices, consent, events, the graph
@@ -57,6 +59,7 @@ File-by-file living doc. Update it every build.
 
 Added 2026-12-03:
 - `migrations/0009_presence.sql` — device presence (online until, heartbeat, offline).
+- `migrations/0010_advisor_fixes.sql` — fixes from Supabase's security advisor.
 - `migrations/0008_onboarding.sql` — `profiles`, the onboarding answers.
 - `migrations/0007_remaining.sql` — replanned plans, `rule_level_history`, connector providers,
   `export_jobs`, retrieval index and `match_embeddings`.
@@ -221,14 +224,26 @@ Added 2026-12-03:
   (press, fill a plain field, focus, open an https link). `Companion/CompanionForm.cs` — the
   companion card with its moving orb, Look, Ask, Do it, Run, Stop and Private.
 - `Ui/TrayApp.cs` — tray icon (filled while recording) and the Companion item while that switch
-  is on. `Ui/SettingsForm.cs` — sign-in, the switches, upload state, start with Windows, chimes,
-  export, delete, sign out, in the soft style.
+  is on. `Ui/SettingsForm.cs` — the wide window: sign-in (face panel beside the form), then a
+  dashboard with Today, Recording, Devices and Account pages under a pill bar.
+  `Ui/Dashboard.cs` — the stat cards, hour chart, top apps, day timeline and devices cards.
+  `Ui/FaceView.cs` — the real face (`web/src/face`) in WebView2 from `face/face.html`; drawn orb if
+  WebView2 is missing. `Core/ActivityStats.cs` — the numbers on the dashboard, from the PC's own
+  app-use sessions. `Ui/Soft.cs` — the drawn controls: rounded button
+  (hover ease, press squash), rounded field, the breathing mark, the "or" divider, the Google G.
+- `Synapse.Agent/Face/face.html` — the page that hosts the shared face on the PC (tile, hero and
+  panel modes; transparent-looking card, setMood, play, setHero). `Program.cs` — launching the
+  exe again opens the running agent's window.
 - `Synapse.Agent.Tests/CollectTests.cs` — sessions, presence, mic/camera diff, private titles,
   the consent gate and id compatibility. `EngineTests.cs` — the ladder, PC events and
   conditions, dependencies, the miner, link and file safety, chimes, and the companion's
   never-read list.
 
 ## web/ (the dashboard: Vite, React, TypeScript, supabase-js)
+- `src/pages/Today.tsx`, `src/components/Dash.tsx`, `src/lib/stats.ts` — the dashboard layout
+  (profile card with the face, stat cards, active-time chart, top apps, timeline, devices); the
+  stats are computed in the browser from the week's `app_use` events. Sign-in is a face panel
+  beside the form.
 - `package.json`, `vite.config.ts`, `tsconfig.json`, `index.html` — `npm run dev` (port 5173),
   `npm run build`. `.env.example` — `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` (copy to the
   git-ignored `.env`). `?demo` in development shows sample data without a project.

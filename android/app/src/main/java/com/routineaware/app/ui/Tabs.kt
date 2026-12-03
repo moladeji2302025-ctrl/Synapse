@@ -111,10 +111,30 @@ private fun TodayTab(date: LocalDate) {
 
     LazyColumn(Modifier.fillMaxSize().padding(horizontal = 24.dp), contentPadding = PaddingValuesTop) {
         item {
-            Text(
-                date.format(DateTimeFormatter.ofPattern("EEEE d MMMM", Locale.getDefault())),
-                style = MaterialTheme.typography.headlineMedium,
-            )
+            if (BuildConfig.FULL) {
+                val hour = java.time.LocalTime.now().hour
+                val nowMs = System.currentTimeMillis()
+                val left = items.count { it.end > nowMs && states["${it.start}|${it.label}"] != com.routineaware.app.learn.BlockState.SKIPPED }
+                val next = items.firstOrNull { it.end > nowMs && states["${it.start}|${it.label}"] != com.routineaware.app.learn.BlockState.SKIPPED }
+                Arrive { HeroCard(
+                    greeting = stringResource(if (hour < 12) R.string.greeting_morning else if (hour < 18) R.string.greeting_afternoon else R.string.greeting_evening),
+                    date = date.format(DateTimeFormatter.ofPattern("EEEE d MMMM", Locale.getDefault())),
+                    mood = if (hour >= 23 || hour < 5) "sleeping" else "greeting",
+                ) }
+                Spacer(Modifier.height(14.dp))
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                    Arrive(80, Modifier.weight(1f)) { StatCard(stringResource(R.string.stat_left), left.toString(), stringResource(R.string.tab_today), Modifier.fillMaxWidth(), filled = true) }
+                    Arrive(160, Modifier.weight(1f)) { StatCard(
+                        stringResource(R.string.stat_next),
+                        next?.let { Instant.ofEpochMilli(it.start).atZone(zone).format(time) } ?: "--:--",
+                        next?.label ?: stringResource(R.string.stat_none), Modifier.fillMaxWidth()) }
+                }
+            } else {
+                Text(
+                    date.format(DateTimeFormatter.ofPattern("EEEE d MMMM", Locale.getDefault())),
+                    style = MaterialTheme.typography.headlineMedium,
+                )
+            }
             Spacer(Modifier.height(16.dp))
         }
         brief?.let { b ->
@@ -122,6 +142,23 @@ private fun TodayTab(date: LocalDate) {
         }
         items(items, key = { "${it.start}|${it.label}" }) { item ->
             val state = states["${item.start}|${item.label}"]
+            if (BuildConfig.FULL) {
+                val nowMs = System.currentTimeMillis()
+                val isNow = item.start <= nowMs && nowMs < item.end
+                TimelineRow(
+                    time = Instant.ofEpochMilli(item.start).atZone(zone).format(time),
+                    range = "${Instant.ofEpochMilli(item.start).atZone(zone).format(time)} – ${Instant.ofEpochMilli(item.end).atZone(zone).format(time)}",
+                    label = item.label,
+                    tag = when {
+                        isNow -> stringResource(R.string.now_tag)
+                        state == com.routineaware.app.learn.BlockState.MOVED -> stringResource(R.string.moved)
+                        state == com.routineaware.app.learn.BlockState.SKIPPED -> stringResource(R.string.skipped)
+                        else -> null
+                    },
+                    now = isNow, past = item.end <= nowMs, struck = state == com.routineaware.app.learn.BlockState.SKIPPED,
+                )
+                return@items
+            }
             Row(
                 Modifier.animateItem().fillMaxWidth().padding(vertical = 4.dp)
                     .background(MaterialTheme.colorScheme.surface, MaterialTheme.shapes.medium)

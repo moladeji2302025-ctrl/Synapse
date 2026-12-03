@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<!-- Hosts the shared face (face.js, moods.js from web/src/face) inside the PC app's WebView2.
+     ?mode=tile   a small rounded indigo tile (header)
+     ?mode=hero   the dashboard's profile card: the face, greeting, date and a few chips
+     ?mode=panel  the sign-in panel: a tall indigo card with the face in the middle
+     ?bg=RRGGBB   the window colour around the card, so the edges blend in
+     The app talks to it with setMood(name), setLevel(v), play(name) and setHero({...}). -->
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  :root { --bg: #F3F3FA; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); user-select: none; cursor: default;
+    font-family: "Segoe UI Variable Text", "Segoe UI", sans-serif; -webkit-font-smoothing: antialiased; }
+  .card { position: absolute; color: #fff; overflow: hidden;
+    background: linear-gradient(160deg, #23264a 0%, #3c3f86 62%, #6d6fe0 135%); }
+  .card::before { content: ""; position: absolute; width: 140%; height: 90%; left: 10%; top: -45%;
+    background: radial-gradient(closest-side, rgba(255,255,255,.13), rgba(255,255,255,0)); pointer-events: none; }
+  .face { position: absolute; }
+
+  /* tile */
+  .tile .card { inset: 2px; border-radius: 13px; }
+  .tile .face { left: 0; top: 0; width: 100%; height: 100%; }
+
+  /* panel */
+  .panel .card { inset: 16px; border-radius: 30px; box-shadow: 0 18px 40px rgba(35,38,74,.25); }
+  .panel .face { left: 50%; top: 46%; width: min(68%, 360px); aspect-ratio: 1; transform: translate(-50%, -50%); }
+  .panel .orbit { position: absolute; left: 50%; top: 46%; border-radius: 50%; border: 1px solid rgba(255,255,255,.08);
+    transform: translate(-50%, -50%); }
+  .panel .word { position: absolute; left: 0; right: 0; bottom: 48px; text-align: center;
+    font: 700 26px "Segoe UI Variable Display", "Segoe UI", sans-serif; letter-spacing: .2px; }
+
+  /* hero */
+  .hero .card { inset: 8px; border-radius: 22px; box-shadow: 0 4px 12px rgba(23,26,43,.10); }
+  .hero .face { left: 0; top: max(8px, calc(50% - 255px)); width: 100%; aspect-ratio: 1; }
+  .hero .text { position: absolute; left: 24px; right: 24px; top: max(250px, calc(50% - 8px)); text-align: center; }
+  .hero .hello { font: 600 14px "Segoe UI Variable Text", "Segoe UI", sans-serif; opacity: .72; }
+  .hero .name { font: 700 24px "Segoe UI Variable Display", "Segoe UI", sans-serif; margin-top: 2px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .hero .date { font-size: 13px; opacity: .7; margin-top: 4px; }
+  .hero .chips { position: absolute; left: 20px; right: 20px; bottom: 22px; display: flex; gap: 8px; }
+  .hero .chip { flex: 1; border-radius: 16px; padding: 10px 6px; text-align: center; background: rgba(255,255,255,.09);
+    transition: background .4s; }
+  .hero .chip b { display: block; font: 700 17px "Segoe UI Variable Display", "Segoe UI", sans-serif; }
+  .hero .chip span { font-size: 11.5px; opacity: .7; }
+  .rise { animation: rise .7s cubic-bezier(.2,.8,.2,1) both; }
+  @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .rise { animation: none; } }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="face" id="face"></div>
+</div>
+<script type="module">
+  import { createFace } from './face.js';
+  const q = new URLSearchParams(location.search);
+  const mode = q.get('mode') || 'tile';
+  const bg = /^[0-9a-f]{6}$/i.test(q.get('bg') || '') ? '#' + q.get('bg') : '#F3F3FA';
+  document.documentElement.style.setProperty('--bg', bg);
+  document.body.className = mode;
+  const card = document.querySelector('.card');
+
+  if (mode === 'panel') {
+    for (const s of [46, 62, 80]) {
+      const o = document.createElement('div');
+      o.className = 'orbit';
+      o.style.width = o.style.height = `min(${s * 1.1}%, ${s * 7}px)`;
+      card.insertBefore(o, card.firstChild);
+    }
+    const w = document.createElement('div');
+    w.className = 'word';
+    w.textContent = q.get('word') || '';
+    card.appendChild(w);
+  }
+
+  let text = null;
+  if (mode === 'hero') {
+    text = document.createElement('div');
+    text.style.cssText = 'position:absolute;inset:0;pointer-events:none';
+    text.innerHTML = '<div class="text"><div class="hello"></div><div class="name"></div><div class="date"></div></div><div class="chips"></div>';
+    card.appendChild(text);
+  }
+
+  const face = createFace(document.getElementById('face'), { mood: q.get('mood') || 'idle' });
+  window.setMood = (m) => { if (face.mood !== m) face.setMood(m); };
+  window.setLevel = (v) => face.setLevel(v);
+  window.play = (n) => face.play(n);
+
+  // Hero text: { hello, name, date, chips: [{ value, label }] }. Only what changed re-animates.
+  let last = '';
+  window.setHero = (h) => {
+    if (!text) return;
+    const key = JSON.stringify(h);
+    if (key === last) return;
+    const first = last === '';
+    last = key;
+    const set = (sel, v) => {
+      const el = text.querySelector(sel);
+      if (el.textContent === v) return;
+      el.textContent = v;
+      el.classList.remove('rise'); void el.offsetWidth; el.classList.add('rise');
+    };
+    set('.hello', h.hello || '');
+    set('.name', h.name || '');
+    set('.date', h.date || '');
+    const chips = text.querySelector('.chips');
+    const html = (h.chips || []).map(c => `<div class="chip"><b></b><span></span></div>`).join('');
+    if (chips.children.length !== (h.chips || []).length) chips.innerHTML = html;
+    (h.chips || []).forEach((c, i) => {
+      const el = chips.children[i];
+      const changed = el.querySelector('b').textContent !== c.value;
+      el.querySelector('b').textContent = c.value;
+      el.querySelector('span').textContent = c.label;
+      if (changed || first) { el.classList.remove('rise'); void el.offsetWidth; el.style.animationDelay = `${0.08 * i + 0.1}s`; el.classList.add('rise'); }
+    });
+  };
+  window.chrome?.webview?.postMessage('ready');
+</script>
+</body>
+</html>

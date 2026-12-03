@@ -378,6 +378,19 @@ Supabase project, a phone or a model key yet.
 - Decision: the companion and every PC action never read or touch the owner's screen-lock
   tools (HopeWatch, HopeGuard), banking, payment or sign-in screens, or password managers.
 
+**2026-12-03 (later) — one dashboard look on every device.** The owner rejected the narrow PC
+window and the orb logo. The PC window is now a wide, resizable dashboard (Today, Recording, Devices,
+Account under a pill bar; sign-in is a face panel beside the form). The real face (`web/src/face`,
+unchanged) runs in WebView2 on the PC (`Ui/FaceView.cs`, `Face/face.html`) with moods tied to state:
+private when paused, syncing while uploading, greeting on open, sleeping 23:00 to 05:00, a hop when an
+upload lands. Stats come from the PC's own app-use sessions (`Core/ActivityStats.cs`, 11 tests; 60 PC
+tests pass). Launching the exe again opens the running agent's window. The web got the same layout
+(`pages/Today.tsx`, `components/Dash.tsx`, `lib/stats.ts`; stats from the week's `app_use` events;
+split sign-in) and the full Android build got the face (WebView, assets copied from `web/src/face` at
+build time, FULL only), the hero card, two stat cards and a timeline. The FYP flavour is unchanged.
+Not verified: the PC sign-in screen was never shown on screen (no way to reach it without signing the
+owner out); the Android changes compiled but have not run on a phone.
+
 **2026-12-03 — the remaining items built.** Everything compiles and the unit tests pass (PC 35,
 both Android flavours including 7 replanning/terrain tests, Deno 11: connectors 9 and companion
 2). Still nothing has run against Supabase, a phone or a model key.
@@ -405,10 +418,23 @@ both Android flavours including 7 replanning/terrain tests, Deno 11: connectors 
 - Guide retrieval: `embed` function (hourly) embeds briefs and the timetable through any
   OpenAI-compatible endpoint (`EMBEDDING_*` secrets; optional); the guide adds the nearest five.
 
+2026-12-03: the Supabase project exists (client config is in the git-ignored files). The first
+run failed on a `$` / `$$` typo in 0006. With that fixed, `0001`–`0009` and `rls_check.sql` (172
+checks) pass on PGlite (Postgres in WebAssembly, with stand-ins for Supabase's auth, storage and
+realtime). The run also showed that 0006's message and URL checks let a missing key through
+(a NULL CHECK passes), so both are now wrapped in `coalesce(..., false)`. The repo also has
+`.mcp.json` (the Supabase MCP server for this project) and Supabase's two agent skills in
+`.claude/skills/`.
+Applied to the live project the same day: 0001 through the MCP, 0002–0009 in the SQL editor.
+The MCP's confirmation form does not show in the VS Code panel, so any migration with a DROP
+or DELETE is declined automatically and has to go through the editor. 0010 (advisor fixes)
+went through the MCP. That leaves two advisor warnings, both deliberate: `rls_auto_enable()`
+(Supabase's own) and `vector` in public. Still to do on the live database: `rls_check.sql`.
+
 **Full-product next steps (continue here):**
 1. Create the Supabase project, apply `0001`–`0009`, run `backend/tests/rls_check.sql` (now
    with 0006 to 0009 checks), create the private `documents` bucket (0006 does it), deploy every
-   function (`google-callback` and `connector-webhook` with `--no-verify-jwt`), set secrets: `ALLOWED_ORIGIN`,
+   function with `npx supabase functions deploy --use-api` (`supabase/config.toml` turns the JWT check off for `google-callback`, `connector-webhook` and the four cron functions, which check callers themselves), set secrets: `ALLOWED_ORIGIN`,
    `ALLOWED_RETURN_ORIGINS`, `CRON_SECRET`, `OAUTH_STATE_SECRET`, `GOOGLE_CLIENT_ID`,
    `GOOGLE_CLIENT_SECRET`, `LLM_PROVIDER` and its key (check the provider's data terms first),
    optionally `EMBEDDING_BASE_URL`, `EMBEDDING_API_KEY`, `EMBEDDING_MODEL` (1536 dimensions);

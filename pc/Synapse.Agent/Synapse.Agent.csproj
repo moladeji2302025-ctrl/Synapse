@@ -18,6 +18,7 @@
 
   <ItemGroup>
     <PackageReference Include="Microsoft.Data.Sqlite" Version="8.0.11" />
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4370.26" />
     <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="8.0.0" />
     <PackageReference Include="System.Speech" Version="8.0.0" />
   </ItemGroup>
@@ -27,6 +28,14 @@
     <!-- UseWPF trims the implicit usings; these files rely on them. -->
     <Using Include="System.IO" />
     <Using Include="System.Net.Http" />
+  </ItemGroup>
+
+  <!-- The face: the same face.js and moods.js the web uses (linked, not copied), plus the small
+       page that hosts them in WebView2. -->
+  <ItemGroup>
+    <Content Include="..\..\web\src\face\face.js" Link="face\face.js" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\web\src\face\moods.js" Link="face\moods.js" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="Face\face.html" Link="face\face.html" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <!-- Supabase URL and anon key (git-ignored). See appsettings.example.json. -->

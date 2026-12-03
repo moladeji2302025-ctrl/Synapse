@@ -52,6 +52,13 @@ public sealed class SupabaseApi
             new JsonObject { ["auth_code"] = code, ["code_verifier"] = verifier }.ToJsonString()))
         ?? throw new IOException("No session in sign-in response");
 
+    /// <summary>Whether the project has a sign-in provider (e.g. "google") switched on.</summary>
+    public async Task<bool> ProviderEnabled(string provider)
+    {
+        var o = JsonNode.Parse(await Send(HttpMethod.Get, "/auth/v1/settings", null))?["external"]?[provider];
+        return o is JsonValue v && v.TryGetValue<bool>(out var on) && on;
+    }
+
     public async Task<Session> Refresh(string refreshToken) =>
         SessionFrom(await Send(HttpMethod.Post, "/auth/v1/token?grant_type=refresh_token",
             new JsonObject { ["refresh_token"] = refreshToken }.ToJsonString()))
