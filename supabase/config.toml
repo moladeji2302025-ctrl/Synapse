@@ -1,0 +1,57 @@
+# Supabase CLI settings for deploying the Edge Functions, which live in backend/functions/
+# (not the CLI's default supabase/functions/). Deploy all of them with:
+#   npx supabase functions deploy --project-ref <project ref> --use-api
+#
+# verify_jwt = false only where callers have no user token, and the function checks the caller
+# itself:
+#   google-callback, connector-webhook   Google's redirect and outside services posting to us
+#   brief, calendar-sync, connector-pull, embed
+#                                        pg_cron calls them with x-cron-secret (isCron); a user
+#                                        call still needs a valid token (caller() in _shared/http.ts)
+
+project_id = "synapse"
+
+[functions.brief]
+entrypoint = "../backend/functions/brief/index.ts"
+verify_jwt = false
+
+[functions.calendar-sync]
+entrypoint = "../backend/functions/calendar-sync/index.ts"
+verify_jwt = false
+
+[functions.companion]
+entrypoint = "../backend/functions/companion/index.ts"
+
+[functions.connector-link]
+entrypoint = "../backend/functions/connector-link/index.ts"
+
+[functions.connector-pull]
+entrypoint = "../backend/functions/connector-pull/index.ts"
+verify_jwt = false
+
+[functions.connector-webhook]
+entrypoint = "../backend/functions/connector-webhook/index.ts"
+verify_jwt = false
+
+[functions.delete-account]
+entrypoint = "../backend/functions/delete-account/index.ts"
+
+[functions.embed]
+entrypoint = "../backend/functions/embed/index.ts"
+verify_jwt = false
+
+[functions.google-callback]
+entrypoint = "../backend/functions/google-callback/index.ts"
+verify_jwt = false
+
+[functions.google-connect]
+entrypoint = "../backend/functions/google-connect/index.ts"
+
+[functions.guide]
+entrypoint = "../backend/functions/guide/index.ts"
+
+[functions.import-data]
+entrypoint = "../backend/functions/import-data/index.ts"
+
+[functions.read-document]
+entrypoint = "../backend/functions/read-document/index.ts"

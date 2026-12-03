@@ -152,7 +152,7 @@ http(s) only, and `message_params_valid` (a message names one recipient, 3–64 
 | `export_jobs` | A record of each export | `client`, `status`, `tables`, `rows` |
 | `embeddings` + | Retrieval for the guide; server-written only | `source` (event, note, brief, document, timetable), `source_ref` (unique per user and source), HNSW cosine index, `match_embeddings(query, k)` |
 
-`0009_presence.sql` **[Written, untested]**: `devices.online_until`; `device_heartbeat(device,
+`0009_presence.sql` **[Applied 2026-12-03]**: `devices.online_until`; `device_heartbeat(device,
 ttl_seconds)` (sets `last_seen` and `online_until` from the database clock, 30 s to 15 min, own
 devices only) and `device_offline(device)`; `devices` added to the Realtime publication.
 
@@ -265,15 +265,16 @@ simulation results in `docs/evaluation/simulation/`.
 ## 11. Migration plan
 | Migration | Content |
 | --- | --- |
-| `0001` | Initial schema **[Built]** |
-| `0002` | Hardening from section 4 **[Written, untested]** |
-| `0003` | `places` **[Written, untested]** |
-| `0004` | FYP learning tables: `routines`, `task_rules`, `action_log`, study fields on `plans` **[Written, untested]**; the full product's `automation_rules`, `rule_dependencies` and `rule_level_history` move to a later migration |
-| `0005` | `device_triggers` (Realtime) and `rule_dependencies` (full product) **[Written, untested]** |
-| `0006` | Full product: action and parameter checks, task targets and conditions, documents, timetable, connectors and tokens, calendar events, guide, briefs, user settings, new event types, Storage bucket **[Written, untested]** |
-| `0009` | Presence: `devices.online_until`, heartbeat and offline functions **[Written, untested]** |
-| `0008` | `profiles` (onboarding answers) **[Written, untested]** |
-| `0007` | Replanned plans, `rule_level_history`, connector providers, `export_jobs`, retrieval index **[Written, untested]** |
+| `0001` | Initial schema **[Applied 2026-12-03]** |
+| `0002` | Hardening from section 4 **[Applied 2026-12-03]** |
+| `0003` | `places` **[Applied 2026-12-03]** |
+| `0004` | FYP learning tables: `routines`, `task_rules`, `action_log`, study fields on `plans` **[Applied 2026-12-03]**; the full product's `automation_rules`, `rule_dependencies` and `rule_level_history` move to a later migration |
+| `0005` | `device_triggers` (Realtime) and `rule_dependencies` (full product) **[Applied 2026-12-03]** |
+| `0006` | Full product: action and parameter checks, task targets and conditions, documents, timetable, connectors and tokens, calendar events, guide, briefs, user settings, new event types, Storage bucket **[Applied 2026-12-03]** |
+| `0010` | Advisor fixes: no client EXECUTE on the security-definer trigger functions; fixed search_path on the check functions **[Applied 2026-12-03]** |
+| `0009` | Presence: `devices.online_until`, heartbeat and offline functions **[Applied 2026-12-03]** |
+| `0008` | `profiles` (onboarding answers) **[Applied 2026-12-03]** |
+| `0007` | Replanned plans, `rule_level_history`, connector providers, `export_jobs`, retrieval index **[Applied 2026-12-03]** |
 
 Test every migration against a fresh Supabase project and check that one user cannot read
 another's rows through any table, view or function.

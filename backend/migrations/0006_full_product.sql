@@ -73,11 +73,12 @@ alter table routines add column edited_at timestamptz;
 -- A message task names exactly one recipient and carries the user's own text, at most 1000
 -- characters; nothing else can be sent.
 create function message_params_valid(a text, p jsonb) returns boolean
-language sql immutable as $
+language sql immutable as $$
     select a not in ('sms_schedule', 'whatsapp_send', 'telegram_send')
-        or (jsonb_typeof(p->'to') = 'string' and length(p->>'to') between 3 and 64
-            and jsonb_typeof(p->'text') = 'string' and length(p->>'text') between 1 and 1000)
-$;
+        -- coalesce: a missing key makes the test NULL, and a CHECK lets NULL through.
+        or coalesce(jsonb_typeof(p->'to') = 'string' and length(p->>'to') between 3 and 64
+            and jsonb_typeof(p->'text') = 'string' and length(p->>'text') between 1 and 1000, false)
+$$;
 alter table task_rules add constraint task_rules_message_valid check (message_params_valid(action, params));
 alter table device_triggers add constraint device_triggers_message_valid check (message_params_valid(action, params));
 
@@ -94,9 +95,9 @@ alter table events add constraint events_type_valid check (type in (
 -- A scheduled message names one recipient the user typed and the text they wrote; a URL to
 -- open must be http(s). Checked here so no client can store anything else.
 alter table task_rules add constraint task_rules_url_safe
-    check (action <> 'pc_open_url' or (params->>'url') ~ '^https?://');
+    check (action <> 'pc_open_url' or coalesce((params->>'url') ~ '^https?://', false));
 alter table device_triggers add constraint device_triggers_url_safe
-    check (action <> 'pc_open_url' or (params->>'url') ~ '^https?://');
+    check (action <> 'pc_open_url' or coalesce((params->>'url') ~ '^https?://', false));
 
 -- ---------------------------------------------------------------------------
 -- Documents and the timetable
