@@ -268,4 +268,8 @@ object Edition : EditionApi {
         val granted = Settings.Secure.getString(context.contentResolver, "enabled_notification_listeners")?.contains(me) == true
         return if (granted) null else Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     }
+
+    override val googleSignIn: Boolean get() = GoogleAuth.available
+
+    override suspend fun googleIdToken(context: Context, hashedNonce: String): String? = GoogleAuth.idToken(context, hashedNonce)
 }

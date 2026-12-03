@@ -1,4 +1,4 @@
--- RLS and consent test for migrations 0001 to 0007.
+-- RLS and consent test for migrations 0001 to 0009.
 --
 -- Run on a Supabase project after all migrations are applied, as the `postgres` role:
 -- paste into the SQL editor, or `psql "$DATABASE_URL" -f backend/tests/rls_check.sql`.
@@ -133,6 +133,7 @@ begin
     insert into calendar_events (user_id, external_id, title, starts_at, ends_at)
         values (ub, 'b-ev', 'B lecture', now(), now() + interval '1 hour');
     insert into export_jobs (user_id, client) values (ub, 'web');
+    insert into profiles (user_id, first_name, needs) values (ub, 'B', array['planning']);
     update task_rules set level = 'ask_first' where id = 'b2000000-0000-0000-0000-000000000001';   -- writes level history
     raise notice 'PASS  B can create rows in every table';
 
@@ -163,7 +164,7 @@ begin
     foreach bad in array array['devices','consent_settings','consent_audit','events',
                                'entities','edges','rhythms','suggestions','plans','embeddings','places','routines','task_rules','action_log','device_triggers','rule_dependencies',
                                'documents','timetable_entries','connector_accounts','calendar_events','guide_messages','briefs','user_settings',
-                               'rule_level_history','export_jobs']
+                               'rule_level_history','export_jobs','profiles']
     loop
         perform rls_test.expect_rows(
             format('A cannot read B''s %s', bad),
@@ -387,7 +388,7 @@ begin
     foreach bad in array array['devices','consent_settings','consent_audit','events',
                                'entities','edges','rhythms','suggestions','plans','embeddings','places','routines','task_rules','action_log','device_triggers','rule_dependencies',
                                'documents','timetable_entries','connector_accounts','calendar_events','guide_messages','briefs','user_settings',
-                               'rule_level_history','export_jobs']
+                               'rule_level_history','export_jobs','profiles']
     loop
         perform rls_test.expect_hidden(format('anon sees nothing in %s', bad),
                                        format('select 1 from %I', bad));
@@ -547,12 +548,48 @@ begin
         format('insert into connector_tokens (account_id, user_id, endpoint) select id, %L, %L from connector_accounts where user_id = %L and provider = %L limit 1',
             ua, 'http://example.com/feed.ics', ua, 'ics_feed'), array['23514']);
 
+    -- 11c. Onboarding (0008) ----------------------------------------------------
+    perform set_config('request.jwt.claims',
+        json_build_object('sub', ua, 'role', 'authenticated')::text, true);
+    set local role authenticated;
+    perform rls_test.expect_ok('a user can save their own profile',
+        format('insert into profiles (user_id, first_name, needs, devices) values (%L, %L, %L, %L)', ua, 'A', '{planning,focus}', '{android}'));
+    perform rls_test.expect_error('a profile need must be one of the known ones',
+        format('update profiles set needs = %L where user_id = %L', '{planning,hacking}', ua), array['23514']);
+    perform rls_test.expect_error('a user cannot write someone else''s profile',
+        format('insert into profiles (user_id, first_name) values (%L, %L)', ub, 'X'), array['42501', '23505']);
+    reset role;
+
+    -- 11d. Presence (0009) ------------------------------------------------------
+    perform set_config('request.jwt.claims',
+        json_build_object('sub', ua, 'role', 'authenticated')::text, true);
+    set local role authenticated;
+    perform device_heartbeat(da, 150);
+    perform rls_test.expect_rows('a heartbeat puts the device online for its time',
+        format('select 1 from devices where id = %L and online_until > now() + interval ''2 minutes'' and last_seen is not null', da), 1);
+    perform device_heartbeat(da, 100000);
+    perform rls_test.expect_rows('a heartbeat cannot keep a device online for more than 15 minutes',
+        format('select 1 from devices where id = %L and online_until <= now() + interval ''15 minutes''', da), 1);
+    perform device_offline(da);
+    perform rls_test.expect_rows('going offline ends it at once',
+        format('select 1 from devices where id = %L and online_until <= now()', da), 1);
+    perform device_heartbeat(db, 150);
+    reset role;
+    select count(*) into n from devices where id = db and online_until is not null;
+    if n <> 0 then raise exception 'FAIL  A''s heartbeat changed B''s device'; end if;
+    raise notice 'PASS  a heartbeat cannot touch another user''s device';
+    perform set_config('request.jwt.claims', '', true);
+    set local role anon;
+    perform rls_test.expect_error('signed-out visitors cannot send heartbeats',
+        format('select device_heartbeat(%L, 150)', da), array['42501']);
+    reset role;
+
     -- 12. Deleting the account removes everything --------------------------------
     delete from auth.users where id = ua;
     foreach bad in array array['devices','consent_settings','consent_audit','events',
                                'entities','edges','rhythms','suggestions','plans','embeddings','places','routines','task_rules','action_log','device_triggers','rule_dependencies',
                                'documents','timetable_entries','connector_accounts','calendar_events','guide_messages','briefs','user_settings',
-                               'rule_level_history','export_jobs']
+                               'rule_level_history','export_jobs','profiles']
     loop
         execute format('select count(*) from %I where user_id = %L', bad, ua) into n;
         if n <> 0 then

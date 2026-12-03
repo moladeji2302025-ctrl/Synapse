@@ -51,4 +51,14 @@ interface EditionApi {
 
     /** The system screen for special access a category still needs (notification access), or null. */
     fun accessIntent(context: Context, category: ConsentCategory): Intent? = null
+
+    /** Whether the sign-in screen offers "Continue with Google" (full build, client id set). */
+    val googleSignIn: Boolean get() = false
+
+    /**
+     * A Google ID token for Supabase, or null when the user backed out. [context] must be an
+     * activity (the account picker is shown over it); [hashedNonce] is the hex SHA-256 of the
+     * nonce later sent to Supabase.
+     */
+    suspend fun googleIdToken(context: Context, hashedNonce: String): String? = null
 }

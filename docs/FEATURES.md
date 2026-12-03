@@ -138,6 +138,39 @@ has yet run against a real Supabase project, on a phone, or with a real language
   open time is water, a dot marks now. The hills rise in, the water drifts; reduced motion on
   the web stills both. Same drawing on the web's Today.
 
+## Which devices are online (full product, built 2026-12-03, not yet run)
+- Every device on the account shows every other one as **Online** (a green dot, breathing
+  slowly) or **Last seen 14:02 / yesterday 21:10 / 3 Dec**. Web: Devices page (live; the
+  browser counts as a device, marked "This browser"). PC: Settings → Devices. Phone (full
+  build): the settings tab → Devices.
+- Each running device checks in: PC and web every minute (online for 150 s), phone every two
+  minutes (online for 5 min, to spare the battery). Signing out, the PC going to sleep or the
+  agent quitting, and closing the dashboard tab mark the device offline at once; a device that
+  is switched off or loses its connection drops offline by itself when its time runs out.
+
+## Onboarding (web, full product, built 2026-12-03, not yet run)
+- On first sign-in the dashboard asks five short questions, one per screen, beside a side panel
+  with the face and the system's pieces in slow orbit and the list of steps:
+  1. What do you need help with? (planning, keeping time, remembering, getting started, focus,
+     something else; several may be picked)
+  2. About you (name, university, course, year; names prefilled from a Google sign-in)
+  3. Your day (wake and sleep times, morning brief and evening report times)
+  4. Your timetable (upload a file to be read, a calendar link, Google Calendar, or later)
+  5. Your devices (Android phone, Windows PC, only this browser)
+- Each step is saved as it is passed and the step is remembered, so leaving for Google
+  Calendar's page or closing the tab resumes there. Account → Profile → Edit runs it again.
+- It never switches a recording category on; that stays on the phone or PC that records.
+- The guide and the briefs use the answers (name, study, needs, usual day).
+- Preview without a project: `npm run dev`, then `/?demo&onboarding`.
+
+## Google sign-in (full product, built 2026-12-03, not yet run)
+- "Continue with Google" beside email and password on the web, the full Android build and the
+  PC agent, through Supabase Auth's Google provider. The FYP build keeps email and password only.
+- Web: the browser goes to Google and returns signed in. Android: Google's account picker
+  (Credential Manager); hidden until `google.webClientId` is set. PC: the default browser opens,
+  and the agent receives the result on `http://127.0.0.1:53682/callback`.
+- Separate from linking Google Calendar, which still asks for calendar access on its own.
+
 ## Level history and retrieval (built 2026-12-03)
 - Tasks on the web show each task's last level move and why (earned, cancelled, you).
 - The guide recalls past briefs and timetable entries close to the question, when an

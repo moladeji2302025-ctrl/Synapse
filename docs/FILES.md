@@ -56,6 +56,8 @@ File-by-file living doc. Update it every build.
   parameter checks). Rolls back.
 
 Added 2026-12-03:
+- `migrations/0009_presence.sql` — device presence (online until, heartbeat, offline).
+- `migrations/0008_onboarding.sql` — `profiles`, the onboarding answers.
 - `migrations/0007_remaining.sql` — replanned plans, `rule_level_history`, connector providers,
   `export_jobs`, retrieval index and `match_embeddings`.
 - `functions/_shared/connectors.ts` — ICS parser, JSON/CSV mapping, MCP client, request-forgery
@@ -176,6 +178,8 @@ Added 2026-12-03:
 - `app/src/main/java/.../wide/Briefs.kt` — pulls and announces the daily briefs.
 - `app/src/main/java/.../ui/Terrain.kt` — the day's terrain and the brief card.
 - `app/src/test/java/.../learn/ReplanTest.kt` — replanning and terrain tests.
+- `app/src/main/java/.../wide/DevicePresence.kt`, `ui/DevicesSection.kt` — presence on the phone (full build); `DevicePresenceTest.kt`.
+- `app/src/synapse/java/.../edition/GoogleAuth.kt` — Google sign-in through Credential Manager (full build).
 
 ## pc/ (full product: the Windows PC agent; C# .NET 8, WinForms tray app)
 - `Synapse.Pc.sln` — the agent and its tests. Build and test: `dotnet test` in `pc/`.
@@ -252,7 +256,15 @@ Added 2026-12-03:
 
 Added 2026-12-03:
 - `src/components/Terrain.tsx` — the day's terrain on Today.
+- `src/App.tsx` — sign-in now also offers Continue with Google; shows onboarding until finished.
+- `src/pages/Onboarding.tsx` — the five-step first sign-in.
+- `src/lib/presence.ts` — this browser's check-ins and the Online / Last seen labels.
 - `src/pages/Documents.tsx` — now with Connections (feeds, JSON, MCP, webhooks, imports).
+
+Added 2026-12-03 (pc/):
+- `Synapse.Agent/Net/GoogleSignIn.cs` — Google sign-in in the browser (PKCE, loopback redirect).
+- `Synapse.Agent.Tests/GoogleSignInTests.cs` — its tests.
+- `Synapse.Agent/Net/DevicePresence.cs` — check-ins, going offline, the devices list; `DevicePresenceTests.cs`.
 
 ## docs/
 - `PROJECT_CONTEXT.md` — single source of truth: decisions, plan, current status, next steps.

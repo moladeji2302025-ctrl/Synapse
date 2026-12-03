@@ -46,6 +46,12 @@ public sealed class SupabaseApi
         SessionFrom(await Send(HttpMethod.Post, "/auth/v1/signup",
             new JsonObject { ["email"] = email, ["password"] = password }.ToJsonString()));
 
+    /// <summary>Trades a PKCE code from the Google sign-in redirect for a session (GoogleSignIn).</summary>
+    public async Task<Session> ExchangeCode(string code, string verifier) =>
+        SessionFrom(await Send(HttpMethod.Post, "/auth/v1/token?grant_type=pkce",
+            new JsonObject { ["auth_code"] = code, ["code_verifier"] = verifier }.ToJsonString()))
+        ?? throw new IOException("No session in sign-in response");
+
     public async Task<Session> Refresh(string refreshToken) =>
         SessionFrom(await Send(HttpMethod.Post, "/auth/v1/token?grant_type=refresh_token",
             new JsonObject { ["refresh_token"] = refreshToken }.ToJsonString()))
@@ -60,6 +66,10 @@ public sealed class SupabaseApi
 
     public Task Patch(Session s, string table, string filter, JsonObject values) =>
         Send(HttpMethod.Patch, $"/rest/v1/{table}?{filter}", values.ToJsonString(), s, ("Prefer", "return=minimal"));
+
+    /// <summary>Calls a database function (PostgREST RPC) as the user.</summary>
+    public Task Rpc(Session s, string name, JsonObject args) =>
+        Send(HttpMethod.Post, $"/rest/v1/rpc/{name}", args.ToJsonString(), s);
 
     /// <summary>Calls an Edge Function as the user and returns its JSON reply.</summary>
     public async Task<JsonNode?> CallFunction(Session s, string name, JsonObject body) =>

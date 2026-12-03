@@ -163,6 +163,7 @@ class CollectorService : Service() {
                     runCatching { com.routineaware.app.sync.Sync(graph).freshSession()?.let { graph.wideSync.quick(it) } }
                     runCatching { graph.wide.evaluate() }
                     runCatching { graph.replanner.runIfDue() }
+                    runCatching { graph.presence.beatIfDue() }
                 }
                 delay(EVALUATE_MS)
             }

@@ -335,6 +335,24 @@ the first demonstrated connector. Details in `PRIVACY.md`.
 - **Retrieval**: `embed` (hourly) keeps `embeddings` in step with briefs and the timetable;
   `guide` embeds the question and calls `match_embeddings` under the user's own token.
 
+## 11c. Presence (2026-12-03)
+A heartbeat rather than Realtime Presence: every client already speaks PostgREST, the phone
+has no socket client, and `devices` is already owner-scoped. Clients call
+`rpc/device_heartbeat` (PC `Net/DevicePresence.cs` every 60 s, ttl 150; phone
+`wide/DevicePresence.kt` from the collector loop every 2 min, ttl 300; web
+`lib/presence.ts` every 60 s, ttl 150) and `rpc/device_offline` on sign-out, sleep, quit and
+tab close (keepalive fetch). Server time decides; online = `online_until > now()`. The web
+Devices page follows `devices` over Realtime; the PC and phone lists refresh every 30 s.
+
+## 11b. Sign-in (full product adds Google, 2026-12-03)
+Supabase Auth, email and password everywhere; the full product adds its Google provider:
+- **Web:** `supabase.auth.signInWithOAuth({ provider: 'google' })`, returning to the dashboard.
+- **Android (synapse flavour):** Credential Manager `GetSignInWithGoogleOption` with the web
+  OAuth client id and the SHA-256 of a random nonce; the ID token and raw nonce go to
+  `/auth/v1/token?grant_type=id_token` (`edition/GoogleAuth.kt`, `SupabaseApi.signInWithIdToken`).
+- **PC:** `/auth/v1/authorize?provider=google` with a PKCE S256 challenge, redirect to a
+  loopback listener on 127.0.0.1:53682, then `/auth/v1/token?grant_type=pkce` (`Net/GoogleSignIn.cs`).
+
 ## 12. Guide and later phases
 - **Guide.** An Edge Function retrieves from the user's own graph and events, builds a small
   context, and calls the model. Only the retrieved context is sent, never the whole store.

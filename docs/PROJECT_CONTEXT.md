@@ -398,12 +398,16 @@ both Android flavours including 7 replanning/terrain tests, Deno 11: connectors 
   (.ics, .csv, .json). Functions `connector-link`, `connector-pull` (30-minute cron),
   `connector-webhook` (`--no-verify-jwt`), `import-data`; shared `_shared/connectors.ts` with
   the request-forgery guard. Web Documents has a Connections section.
+- Presence (`0009`): every device shows the others as Online or Last seen; heartbeats from
+  PC and web every minute, phone every two, offline at once on sign-out, sleep, quit, tab close.
+- Web onboarding (`pages/Onboarding.tsx`, migration `0008` `profiles`): five steps on first
+  sign-in; the guide and briefs read the answers. Google sign-in on web, full Android and PC.
 - Guide retrieval: `embed` function (hourly) embeds briefs and the timetable through any
   OpenAI-compatible endpoint (`EMBEDDING_*` secrets; optional); the guide adds the nearest five.
 
 **Full-product next steps (continue here):**
-1. Create the Supabase project, apply `0001`–`0007`, run `backend/tests/rls_check.sql` (now
-   with 0006 and 0007 checks), create the private `documents` bucket (0006 does it), deploy every
+1. Create the Supabase project, apply `0001`–`0009`, run `backend/tests/rls_check.sql` (now
+   with 0006 to 0009 checks), create the private `documents` bucket (0006 does it), deploy every
    function (`google-callback` and `connector-webhook` with `--no-verify-jwt`), set secrets: `ALLOWED_ORIGIN`,
    `ALLOWED_RETURN_ORIGINS`, `CRON_SECRET`, `OAUTH_STATE_SECRET`, `GOOGLE_CLIENT_ID`,
    `GOOGLE_CLIENT_SECRET`, `LLM_PROVIDER` and its key (check the provider's data terms first),
@@ -415,7 +419,13 @@ both Android flavours including 7 replanning/terrain tests, Deno 11: connectors 
    descriptions can change between versions) and the companion on common apps.
 4. Try a real university ICS feed, a webhook (e.g. from a fitness app's automation) and an MCP
    server; tune the replanning grace (15 minutes) once real days are seen.
-5. Nothing on the original full-scope list is left unbuilt; what remains is running it.
+5. Google sign-in (built 2026-12-03, full product only): in Google Cloud create a Web OAuth
+   client (redirect URI `https://<project>.supabase.co/auth/v1/callback`) and an Android OAuth
+   client (package `app.synapse.android` and the signing key's SHA-1); in Supabase enable the
+   Google provider with the web client id and secret, and add the Android client id to its
+   authorized client ids; add the dashboard URL and `http://127.0.0.1:53682/callback` to
+   Redirect URLs; put `google.webClientId` in `android/local.properties`.
+6. Nothing on the original full-scope list is left unbuilt; what remains is running it.
 
 **FYP next steps (resume here):**
 1. Create the Supabase project (Postgres 15+), apply `0001` to `0004` (and `0005` for the full product), run

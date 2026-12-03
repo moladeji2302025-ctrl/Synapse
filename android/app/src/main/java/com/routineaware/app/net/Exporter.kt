@@ -78,7 +78,7 @@ class Exporter(private val context: Context, private val api: SupabaseApi, priva
             // The full product's tables (migrations 0005 to 0007); the FYP backend has none of them.
             "device_triggers", "rule_dependencies", "documents", "timetable_entries", "connector_accounts",
             "calendar_events", "guide_messages", "briefs", "user_settings", "rule_level_history",
-            "export_jobs", "embeddings",
+            "export_jobs", "embeddings", "profiles",
         ) else emptyList()
     }
 }

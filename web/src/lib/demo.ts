@@ -9,8 +9,8 @@ const ago = (min: number) => new Date(Date.now() - min * 60_000).toISOString();
 export const DEMO: Record<string, Record<string, unknown>[]> = {
   places: [{ id: 'p1', label: 'Library' }, { id: 'p2', label: 'Hall' }, { id: 'p3', label: 'Lecture theatre' }],
   devices: [
-    { id: 'd1', platform: 'android', name: 'Pixel 8', created_at: ago(9000), last_seen: ago(3) },
-    { id: 'd2', platform: 'pc', name: 'DESKTOP-A1', created_at: ago(8000), last_seen: ago(1) },
+    { id: 'd1', platform: 'android', name: 'Pixel 8', created_at: ago(9000), last_seen: ago(48), online_until: ago(43) },
+    { id: 'd2', platform: 'pc', name: 'DESKTOP-A1', created_at: ago(8000), last_seen: ago(1), online_until: ago(-2) },
   ],
   plans: [{ plan_date: '', items: [
     { start: at(8, 30), end: at(9, 30), label: 'Gym', source: 'routine' },
@@ -57,5 +57,6 @@ export const DEMO: Record<string, Record<string, unknown>[]> = {
     { id: 'c2', provider: 'webhook', account_label: 'Workouts', status: 'error', last_error: 'Recording for this connection is off', last_sync: null },
   ],
   rule_level_history: [{ id: 1, rule_id: 'r1', from_level: 'suggest', to_level: 'ask_first', reason: 'threshold', at: ago(2900) }],
+  profiles: [{ user_id: 'demo', first_name: 'Ada', last_name: 'Obi', university: 'City University', course: 'Computer Science', year_of_study: '4', needs: ['planning', 'timekeeping'], devices: ['android', 'pc'], onboarded_at: ago(9000) }],
   user_settings: [{ timezone: 'Africa/Lagos', morning_brief: '07:00:00', evening_brief: '21:00:00', briefs_on: true }],
 };

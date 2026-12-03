@@ -152,6 +152,15 @@ http(s) only, and `message_params_valid` (a message names one recipient, 3–64 
 | `export_jobs` | A record of each export | `client`, `status`, `tables`, `rows` |
 | `embeddings` + | Retrieval for the guide; server-written only | `source` (event, note, brief, document, timetable), `source_ref` (unique per user and source), HNSW cosine index, `match_embeddings(query, k)` |
 
+`0009_presence.sql` **[Written, untested]**: `devices.online_until`; `device_heartbeat(device,
+ttl_seconds)` (sets `last_seen` and `online_until` from the database clock, 30 s to 15 min, own
+devices only) and `device_offline(device)`; `devices` added to the Realtime publication.
+
+`0008_onboarding.sql` **[Written, untested]**: `profiles` (one row per user; owner RLS):
+`first_name`, `last_name`, `university`, `course`, `year_of_study` (1–6, postgrad, other),
+`needs` (subset of planning, timekeeping, remembering, starting, focus, other), `wake_time`,
+`sleep_time`, `devices` (subset of android, pc, web), `onboarded_at` (null shows onboarding).
+
 Turning a `connector_<type>` category off deletes its events (trigger), as calendar consent
 does for `calendar_events`.
 
@@ -262,6 +271,8 @@ simulation results in `docs/evaluation/simulation/`.
 | `0004` | FYP learning tables: `routines`, `task_rules`, `action_log`, study fields on `plans` **[Written, untested]**; the full product's `automation_rules`, `rule_dependencies` and `rule_level_history` move to a later migration |
 | `0005` | `device_triggers` (Realtime) and `rule_dependencies` (full product) **[Written, untested]** |
 | `0006` | Full product: action and parameter checks, task targets and conditions, documents, timetable, connectors and tokens, calendar events, guide, briefs, user settings, new event types, Storage bucket **[Written, untested]** |
+| `0009` | Presence: `devices.online_until`, heartbeat and offline functions **[Written, untested]** |
+| `0008` | `profiles` (onboarding answers) **[Written, untested]** |
 | `0007` | Replanned plans, `rule_level_history`, connector providers, `export_jobs`, retrieval index **[Written, untested]** |
 
 Test every migration against a fresh Supabase project and check that one user cannot read

@@ -53,6 +53,15 @@ class SupabaseApi(baseUrl: String, private val anonKey: String) {
             )
         )
 
+    /** Signs in with a Google ID token (full build); [nonce] is the raw nonce whose SHA-256 the token carries. */
+    suspend fun signInWithIdToken(idToken: String, nonce: String): Session =
+        sessionFrom(
+            post(
+                "/auth/v1/token?grant_type=id_token",
+                buildJsonObject { put("provider", "google"); put("id_token", idToken); put("nonce", nonce) }.toString(),
+            )
+        ) ?: throw IOException("No session in sign-in response")
+
     suspend fun refresh(refreshToken: String): Session =
         sessionFrom(
             post(
@@ -99,6 +108,11 @@ class SupabaseApi(baseUrl: String, private val anonKey: String) {
     /** Rows of [table] matching a PostgREST [query] (for example `select=*&done_at=is.null`). */
     suspend fun select(session: Session, table: String, query: String): List<JsonElement> =
         Json.parseToJsonElement(get("/rest/v1/$table?$query", session)).jsonArray.toList()
+
+    /** Calls a database function (PostgREST RPC) as the user. */
+    suspend fun rpc(session: Session, name: String, args: JsonObject) {
+        send("POST", "/rest/v1/rpc/$name", args.toString(), mapOf("Authorization" to "Bearer ${session.accessToken}"))
+    }
 
     /** Updates the rows of [table] matching [filter] (for example `id=eq.<uuid>`). */
     suspend fun patch(session: Session, table: String, filter: String, body: JsonObject) {

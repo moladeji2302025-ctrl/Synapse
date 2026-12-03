@@ -24,6 +24,8 @@ internal static class Program
         graph.Start();
         triggers.Start();
         engine.Start();
+        graph.Presence.Start();
         Application.Run(tray);
+        graph.Presence.GoOfflineNow();   // quitting: the other devices see it at once
     }
 }

@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { chime } from '../lib/chime';
 import { supabase } from '../lib/supabase';
-import { useDevices, useRows, type Row } from '../lib/data';
-import { CATEGORY_GROUPS, PC_ACTIONS, PHONE_ACTIONS, actionLabel, dateTime, LEVELS, LEVEL_LABEL, type Level } from '../lib/labels';
+import { useRows, type Row } from '../lib/data';
+import { isOnline, presenceLabel, useNow, webDeviceId } from '../lib/presence';
+import { CATEGORY_GROUPS, PC_ACTIONS, PHONE_ACTIONS, actionLabel, LEVELS, LEVEL_LABEL, type Level } from '../lib/labels';
 
 /**
  * Devices, what each kind records, and sending an action to one now. Recording switches are
@@ -10,7 +11,10 @@ import { CATEGORY_GROUPS, PC_ACTIONS, PHONE_ACTIONS, actionLabel, dateTime, LEVE
  * its next upload, and the database refuses anything recorded under a category that is off).
  */
 export function Devices({ userId }: { userId: string }) {
-  const devices = useDevices();
+  // Live: each device's check-ins arrive over Realtime (0009); useNow flips Online to Last seen.
+  const devices = useRows('devices', q => q.order('created_at'), [], true);
+  const now = useNow();
+  const here = webDeviceId(userId);
   const consent = useRows('consent_settings', q => q, [], true);
   const enabled = new Map(consent.rows.map(r => [r.category as string, r.enabled as boolean]));
   const [error, setError] = useState<string | null>(null);
@@ -34,13 +38,13 @@ export function Devices({ userId }: { userId: string }) {
       <h1>Devices</h1>
       {error && <div className="error">{error}</div>}
       <div className="card flush"><table>
-        <thead><tr><th>Device</th><th>Kind</th><th>Last seen</th><th /></tr></thead>
+        <thead><tr><th>Device</th><th>Kind</th><th>Status</th><th /></tr></thead>
         <tbody>
           {devices.rows.map(d => (
             <tr key={d.id}>
-              <td>{d.name || '—'}</td>
+              <td>{d.name || '—'}{d.id === here && <span className="muted small"> · This browser</span>}</td>
               <td>{d.platform === 'pc' ? 'PC' : d.platform === 'android' ? 'Phone' : 'Web'}</td>
-              <td className="muted">{dateTime(d.last_seen ?? d.created_at)}</td>
+              <td><span className={`presence${isOnline(d, now) ? ' on' : ''}`}>{presenceLabel(d, now)}</span></td>
               <td style={{ textAlign: 'right' }}>
                 {d.platform !== 'web' && <SendNow userId={userId} device={d} />}
                 <button className="quiet" onClick={() => remove(d)}>Remove</button>

@@ -20,6 +20,7 @@ public sealed class AgentGraph : IDisposable
     public Recorder Recorder { get; }
     public Sync Sync { get; }
     public PcLearner Learner { get; }
+    public DevicePresence Presence { get; }
 
     private readonly ActiveWindowCollector _window;
     private readonly PresenceCollector _presence;
@@ -54,6 +55,7 @@ public sealed class AgentGraph : IDisposable
         Recorder = new Recorder(Consent, Db);
         Sync = new Sync(this);
         Learner = new PcLearner(this);
+        Presence = new DevicePresence(this);
         Act.Chime.Enabled = Db.Get("chimes") != "off";
 
         _window = new ActiveWindowCollector(Recorder, Consent);
@@ -139,6 +141,7 @@ public sealed class AgentGraph : IDisposable
 
     public void Dispose()
     {
+        Presence.Dispose();
         _window.Pause();
         _fast.Dispose();
         _medium.Dispose();
@@ -163,7 +166,8 @@ public static class AgentActions
             g.Session.ResetDeviceId();
         }
         g.Session.Save(s);
-        await g.UploadNow();
+        await g.UploadNow();      // registers this PC
+        await g.Presence.Beat();  // and shows it online straight away
     }
 
     /// <summary>Switching a category off stops it at once and removes its events still on the PC.</summary>
@@ -180,6 +184,7 @@ public static class AgentActions
 
     public static void SignOut(AgentGraph g)
     {
+        g.Presence.GoOfflineNow();   // while the session still exists
         g.PauseWindow();
         WipeLocal(g);
         g.Session.Save(null);
@@ -193,7 +198,7 @@ public static class AgentActions
         foreach (var table in new[] { "devices", "consent_settings", "consent_audit", "events", "places",
                      "routines", "task_rules", "action_log", "plans", "device_triggers", "rule_dependencies",
                      "documents", "timetable_entries", "connector_accounts", "calendar_events", "guide_messages",
-                     "briefs", "user_settings", "rule_level_history", "export_jobs", "embeddings" })
+                     "briefs", "user_settings", "rule_level_history", "export_jobs", "embeddings", "profiles" })
         {
             var all = new JsonArray();
             for (var offset = 0; ; offset += 1000)

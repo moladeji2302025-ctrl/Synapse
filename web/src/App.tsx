@@ -10,8 +10,10 @@ import { Devices } from './pages/Devices';
 import { Guide } from './pages/Guide';
 import { Documents } from './pages/Documents';
 import { Account } from './pages/Account';
-import { Icon } from './Icons';
+import { Onboarding } from './pages/Onboarding';
+import { GoogleMark, Icon } from './Icons';
 import { demo } from './lib/demo';
+import { useWebPresence } from './lib/presence';
 
 const PAGES = [
   ['today', 'Today', Today],
@@ -56,15 +58,27 @@ export function App() {
     });
   }, [userId]);
 
+  // Onboarding shows until the user finishes it (profiles.onboarded_at). ?demo&onboarding previews it.
+  const [onboarded, setOnboarded] = useState<boolean | undefined>(undefined);
+  useEffect(() => {
+    if (!userId) { setOnboarded(undefined); return; }
+    if (demo) { setOnboarded(!new URLSearchParams(location.search).has('onboarding')); return; }
+    supabase.from('profiles').select('onboarded_at').eq('user_id', userId).maybeSingle()
+      .then(({ data, error }) => setOnboarded(error ? true : Boolean(data?.onboarded_at)));
+  }, [userId]);
+
   if (!configured && !demo) return <Centered><p>Set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in web/.env.local.</p></Centered>;
   if (session === undefined) return <Centered><Face mood="syncing" /></Centered>;
   if (!session) return <SignIn />;
+  if (onboarded === undefined) return <Centered><Face mood="syncing" /></Centered>;
+  if (!onboarded) return <Onboarding user={session.user} onDone={() => { setOnboarded(true); go('today'); }} />;
 
   return <Shell page={page} go={go} userId={session.user.id} />;
 }
 
 /** The signed-in layout: the top bar, whose pill slides to the current page, and the page. */
 function Shell({ page, go, userId }: { page: PageId; go: (p: PageId) => void; userId: string }) {
+  useWebPresence(userId);
   const navRef = useRef<HTMLElement>(null);
   const [slider, setSlider] = useState<React.CSSProperties>({ opacity: 0 });
   useLayoutEffect(() => {
@@ -116,6 +130,16 @@ function SignIn() {
     setBusy(false);
   }
 
+  // Supabase Auth's Google provider: the browser goes to Google and comes back here signed in
+  // (supabase-js reads the session from the return URL). This page's URL must be on the
+  // project's Redirect URLs list.
+  async function google() {
+    setBusy(true);
+    setError(null);
+    const { error } = await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + location.pathname } });
+    if (error) { setError(error.message); setBusy(false); }
+  }
+
   return (
     <Centered>
       <div className="signin-orb"><Face mood={error ? 'concerned' : busy ? 'thinking' : 'greeting'} /></div>
@@ -125,6 +149,7 @@ function SignIn() {
         {error && <div className="error">{error}</div>}
         <button disabled={busy}>Sign in</button>
         <button type="button" className="quiet" disabled={busy} onClick={() => submit(true)}>Create account</button>
+        <button type="button" className="quiet google" disabled={busy} onClick={google}><GoogleMark /> Continue with Google</button>
       </form>
     </Centered>
   );

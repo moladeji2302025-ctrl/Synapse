@@ -12,6 +12,7 @@ plugins {
 // Supabase settings come from android/local.properties (git-ignored):
 //   supabase.url=https://<project>.supabase.co
 //   supabase.anonKey=<anon public key>
+//   google.webClientId=<web OAuth client id>   (full build only: "Continue with Google")
 val local = Properties().apply {
     rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) }
 }
@@ -44,6 +45,8 @@ android {
             dimension = "edition"
             applicationId = "app.synapse.android"
             buildConfigField("boolean", "FULL", "true")
+            // The web OAuth client that Supabase's Google provider uses; blank hides the button.
+            buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", "\"${local.getProperty("google.webClientId", "")}\"")
         }
     }
 
@@ -84,6 +87,11 @@ dependencies {
     implementation("com.google.android.gms:play-services-location:21.3.0")
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.8.1")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
+
+    // Google sign-in, full build only (Credential Manager).
+    "synapseImplementation"("androidx.credentials:credentials:1.5.0")
+    "synapseImplementation"("androidx.credentials:credentials-play-services-auth:1.5.0")
+    "synapseImplementation"("com.google.android.libraries.identity.googleid:googleid:1.1.1")
 
     testImplementation("junit:junit:4.13.2")
 }

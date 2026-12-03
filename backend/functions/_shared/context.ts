@@ -4,6 +4,11 @@
 import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import { localNow } from "./http.ts";
 
+const NEEDS: Record<string, string> = {
+  planning: "planning the day", timekeeping: "keeping time", remembering: "remembering things",
+  starting: "getting started on tasks", focus: "staying focused", other: "other things",
+};
+
 const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 
 export type DayContext = {
@@ -18,6 +23,8 @@ export type DayContext = {
   connected: { title: string; at: string; end: string | null; from: string }[];
   /** The day as the phone replanned it, when something ran late or was skipped. */
   replanned: { start: string; end: string; label: string; state: string }[];
+  /** What the user said at onboarding (profiles). */
+  profile: { name: string | null; study: string | null; needs: string[]; wake: string | null; sleep: string | null } | null;
   tomorrowFirst: string | null;
   tasks: { action: string; level: string; where: string; when: string }[];
   log: { at: string; action: string; outcome: string }[];
@@ -38,7 +45,7 @@ export async function dayContext(db: SupabaseClient, userId: string, timezone: s
   const until = new Date(Date.now() + 36 * 3600_000).toISOString();
   const tomorrowWeekday = (now.weekday % 7) + 1;
 
-  const [plans, classes, tomorrow, calendar, tasks, places, log, connected] = await Promise.all([
+  const [plans, classes, tomorrow, calendar, tasks, places, log, connected, profile] = await Promise.all([
     db.from("plans").select("items,replanned_items").eq("user_id", userId).eq("plan_date", now.date).maybeSingle(),
     db.from("timetable_entries").select("title,start_time,end_time,location").eq("user_id", userId).eq("weekday", now.weekday).eq("active", true).order("start_time"),
     db.from("timetable_entries").select("title,start_time").eq("user_id", userId).eq("weekday", tomorrowWeekday).eq("active", true).order("start_time").limit(1),
@@ -47,6 +54,7 @@ export async function dayContext(db: SupabaseClient, userId: string, timezone: s
     db.from("places").select("id,label").eq("user_id", userId),
     db.from("action_log").select("at,action,outcome").eq("user_id", userId).gte("at", since).order("at").limit(80),
     db.from("events").select("ts,title,app,payload").eq("user_id", userId).eq("type", "connector").gte("ts", since).lt("ts", until).order("ts").limit(30),
+    db.from("profiles").select("first_name,university,course,year_of_study,needs,wake_time,sleep_time").eq("user_id", userId).maybeSingle(),
   ]);
 
   const placeName = new Map((places.data ?? []).map((p) => [p.id, p.label ?? "a saved place"]));
@@ -69,6 +77,13 @@ export async function dayContext(db: SupabaseClient, userId: string, timezone: s
     })),
     replanned: replanned.filter((i) => i.state === "moved" || i.state === "skipped")
       .map((i) => ({ start: hhmm(i.start, timezone), end: hhmm(i.end, timezone), label: i.label, state: i.state })),
+    profile: profile.data ? {
+      name: profile.data.first_name ?? null,
+      study: [profile.data.course, profile.data.university].filter(Boolean).join(", ") || null,
+      needs: (profile.data.needs ?? []).map((n: string) => NEEDS[n] ?? n),
+      wake: profile.data.wake_time?.slice(0, 5) ?? null,
+      sleep: profile.data.sleep_time?.slice(0, 5) ?? null,
+    } : null,
     tomorrowFirst: tomorrow.data?.[0] ? `${tomorrow.data[0].title} at ${tomorrow.data[0].start_time.slice(0, 5)}` : null,
     tasks: (tasks.data ?? []).map((t) => ({
       action: t.action,
@@ -92,6 +107,16 @@ export function describe(c: DayContext): string {
   list("Usual pattern for today, learned from the user's devices", c.plan.filter((p) => p.source === "routine").map((p) => `${p.start}-${p.end} ${p.label}`));
   list("Tasks the system handles", c.tasks.map((t) => `${t.action} at ${t.where}, ${t.when} (${t.level})`));
   list("Done in the last 24 hours", c.log.map((l) => `${l.at} ${l.action}: ${l.outcome}`));
+  if (c.profile) {
+    const p = c.profile;
+    const about = [
+      p.name ? `The user's first name is ${p.name}.` : "",
+      p.study ? `They study ${p.study}.` : "",
+      p.needs.length ? `They asked for help with: ${p.needs.join(", ")}.` : "",
+      p.wake && p.sleep ? `They usually wake at ${p.wake} and sleep at ${p.sleep}.` : "",
+    ].filter(Boolean);
+    if (about.length) lines.push("", ...about);
+  }
   if (c.tomorrowFirst) lines.push(`\nTomorrow's first class: ${c.tomorrowFirst}`);
   return lines.join("\n");
 }

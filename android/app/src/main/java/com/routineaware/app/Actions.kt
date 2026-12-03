@@ -44,6 +44,8 @@ object Actions {
 
     suspend fun signOut(context: Context) {
         val g = context.graph
+        // The other devices see this phone go offline at once (full build; best effort).
+        if (BuildConfig.FULL) runCatching { g.presence.goOffline() }
         wipeLocal(context)
         g.session.save(null)
         CollectorService.sync(context)

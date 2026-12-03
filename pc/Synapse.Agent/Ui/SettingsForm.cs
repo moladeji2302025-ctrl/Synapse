@@ -142,21 +142,32 @@ public sealed class SettingsForm : Form
         var message = new Label { AutoSize = true, ForeColor = Danger, MaximumSize = new Size(Inner, 0) };
         var signIn = Pill("Sign in", main: true, width: Inner);
         var create = Pill("Create account", width: Inner);
+        var google = Pill("Continue with Google", width: Inner);
 
-        async Task Submit(bool newAccount)
+        async Task Submit(bool newAccount, bool withGoogle = false)
         {
             if (!_g.Api.Configured)
             {
                 message.Text = "Not configured";
                 return;
             }
-            signIn.Enabled = create.Enabled = false;
+            signIn.Enabled = create.Enabled = google.Enabled = false;
             message.Text = "";
             try
             {
-                var s = newAccount
-                    ? await _g.Api.SignUp(email.Text.Trim(), password.Text)
-                    : await _g.Api.SignIn(email.Text.Trim(), password.Text);
+                Session? s;
+                if (withGoogle)
+                {
+                    s = await GoogleSignIn.Run(_g.Api);
+                    if (s is null) return; // closed or timed out
+                    Activate();
+                }
+                else
+                {
+                    s = newAccount
+                        ? await _g.Api.SignUp(email.Text.Trim(), password.Text)
+                        : await _g.Api.SignIn(email.Text.Trim(), password.Text);
+                }
                 if (s is null)
                 {
                     message.Text = "Check your email";
@@ -179,14 +190,15 @@ public sealed class SettingsForm : Form
             }
             finally
             {
-                signIn.Enabled = create.Enabled = true;
+                signIn.Enabled = create.Enabled = google.Enabled = true;
             }
         }
 
         signIn.Click += async (_, _) => await Submit(false);
         create.Click += async (_, _) => await Submit(true);
+        google.Click += async (_, _) => await Submit(false, withGoogle: true);
         AcceptButton = signIn;
-        _body.Controls.AddRange([Title("Synapse"), Card(email, password, message, signIn, create)]);
+        _body.Controls.AddRange([Title("Synapse"), Card(email, password, message, signIn, create, google)]);
     }
 
     private void BuildMain()
@@ -223,6 +235,7 @@ public sealed class SettingsForm : Form
             if (chimes.Checked) Chime.Play(ChimeKind.Done);
         };
         _body.Controls.Add(Card(Section("This PC"), startup, chimes));
+        BuildDevices();
 
         var error = new Label { AutoSize = true, ForeColor = Danger, MaximumSize = new Size(Inner, 0) };
         var export = Pill("Export my data");
@@ -251,6 +264,47 @@ public sealed class SettingsForm : Form
         };
         buttons.Controls.AddRange([export, delete, signOut]);
         _body.Controls.Add(Card(Section("My data"), buttons, error));
+    }
+
+    // The user's devices and whether each is online (Presence), refreshed every 30 seconds
+    // while this window is open.
+    private void BuildDevices()
+    {
+        var list = new FlowLayoutPanel { FlowDirection = FlowDirection.TopDown, WrapContents = false, AutoSize = true, Margin = new Padding(0), BackColor = Color.White };
+        var card = Card(Section("Devices"), list);
+        _body.Controls.Add(card);
+        var good = Color.FromArgb(0x2F, 0x9E, 0x6E);
+        var off = Color.FromArgb(0xC9, 0xCB, 0xD8);
+
+        async Task Refresh()
+        {
+            List<DeviceStatus> devices;
+            try { devices = await _g.Presence.Devices(); }
+            catch (Exception e) when (e is IOException or HttpRequestException or TaskCanceledException or ApiException) { return; }
+            if (IsDisposed) return;
+            var now = DateTimeOffset.UtcNow;
+            list.SuspendLayout();
+            list.Controls.Clear();
+            foreach (var d in devices)
+            {
+                var me = d.Id == _g.Session.DeviceId;
+                var p = new TableLayoutPanel { ColumnCount = 3, Width = Inner, Height = 28, Margin = new Padding(0), BackColor = Color.White };
+                p.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 18));
+                p.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 55));
+                p.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 45));
+                p.Controls.Add(new Label { Text = "●", AutoSize = true, ForeColor = me || d.Online(now) ? good : off, Margin = new Padding(0, 4, 0, 0) });
+                p.Controls.Add(new Label { Text = (d.Name.Length > 0 ? d.Name : d.Kind) + (me ? " · This PC" : ""), AutoSize = true, ForeColor = Ink, Margin = new Padding(0, 4, 0, 0) });
+                p.Controls.Add(new Label { Text = me ? "Online" : DevicePresence.Label(d, now), AutoSize = true, ForeColor = Muted, Margin = new Padding(0, 4, 0, 0) });
+                list.Controls.Add(p);
+            }
+            list.ResumeLayout();
+        }
+
+        var timer = new System.Windows.Forms.Timer { Interval = 30_000 };
+        timer.Tick += async (_, _) => await Refresh();
+        timer.Start();
+        FormClosed += (_, _) => timer.Dispose();
+        _ = Refresh();
     }
 
     private static Control Row(string label, string value)

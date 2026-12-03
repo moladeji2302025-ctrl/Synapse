@@ -107,6 +107,17 @@ the current text of the law and any regulator guidance before launch.
 - **Retrieval** is optional and needs an embedding endpoint chosen by the owner (check its data
   terms). Only briefs and timetable entries are embedded, server-side; clients cannot write
   embeddings, and the match function returns only the caller's rows.
+- **Presence** stores only two times per device (last check-in, online until). Only the
+  user's own devices can see them (RLS); the functions refuse other users' devices and anyone
+  signed out. Nothing about what the device is doing is sent with a check-in.
+- **Onboarding** stores only what the user types or picks (name, study, needs, usual times,
+  devices) in `profiles`, owner-only, exported and deleted with everything else. It does not
+  turn any recording on; a timetable upload, calendar link or Google Calendar link there is the
+  same explicit act as on the Documents page.
+- **Google sign-in** asks Google only for identity (email, name), not calendar or other data;
+  calendar access stays a separate, explicit link. No client keeps Google's tokens: the web gets
+  a Supabase session from the redirect, Android sends Supabase a nonce-bound ID token, and the PC
+  uses PKCE so the one-time code is useless without a verifier that never leaves the agent.
 - **Replanning** runs on the phone from data it already holds; the server receives only the
   replanned blocks (times, labels, states).
 

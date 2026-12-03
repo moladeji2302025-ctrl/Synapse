@@ -2,13 +2,14 @@ import { useState } from 'react';
 import { chime, setSound, soundOn } from '../lib/chime';
 import { callFunction, supabase } from '../lib/supabase';
 import { useRows } from '../lib/data';
+import { goOffline } from '../lib/presence';
 
 // Every table a user owns. Export reads each in pages through RLS, so it holds only their rows.
 const TABLES = [
   'devices', 'consent_settings', 'consent_audit', 'events', 'places', 'routines', 'task_rules',
   'rule_dependencies', 'action_log', 'device_triggers', 'plans', 'documents', 'timetable_entries',
   'connector_accounts', 'calendar_events', 'guide_messages', 'briefs', 'user_settings',
-  'rule_level_history', 'export_jobs', 'embeddings',
+  'rule_level_history', 'export_jobs', 'embeddings', 'profiles',
 ];
 
 async function readAll(table: string) {
@@ -63,11 +64,12 @@ export function Account(_: { userId: string }) {
       <h1>Account</h1>
       <div className="row">
         <button onClick={exportAll} disabled={busy}>Export</button>
-        <button className="quiet" onClick={() => supabase.auth.signOut()}>Sign out</button>
+        <button className="quiet" onClick={() => goOffline(_.userId).finally(() => supabase.auth.signOut())}>Sign out</button>
         <span className="grow" />
         <button className="danger" onClick={deleteAll} disabled={busy}>Delete</button>
       </div>
       {state && <p className="error">{state}</p>}
+      <Profile userId={_.userId} />
       <Briefs userId={_.userId} />
     </>
   );
@@ -99,6 +101,34 @@ function Briefs({ userId }: { userId: string }) {
       </div>
       <h2>Sound</h2>
       <SoundSwitch />
+    </>
+  );
+}
+
+const NEED_LABEL: Record<string, string> = {
+  planning: 'Planning', timekeeping: 'Keeping time', remembering: 'Remembering', starting: 'Getting started', focus: 'Focus', other: 'Other',
+};
+
+/** What onboarding captured; Edit runs onboarding again with the answers filled in. */
+function Profile({ userId }: { userId: string }) {
+  const profile = useRows('profiles', q => q.eq('user_id', userId));
+  const p = profile.rows[0];
+  if (!p) return null;
+  async function edit() {
+    await supabase.from('profiles').update({ onboarded_at: null, updated_at: new Date().toISOString() }).eq('user_id', userId);
+    location.reload();
+  }
+  return (
+    <>
+      <h2>Profile</h2>
+      <div className="card row">
+        <div className="grow">
+          <strong>{[p.first_name, p.last_name].filter(Boolean).join(' ') || '—'}</strong>
+          <div className="muted small">{[p.course, p.university].filter(Boolean).join(' · ')}</div>
+          <div className="row" style={{ gap: 6, marginTop: 8 }}>{(p.needs ?? []).map((n: string) => <span key={n} className="tag">{NEED_LABEL[n] ?? n}</span>)}</div>
+        </div>
+        <button className="quiet" onClick={edit}>Edit</button>
+      </div>
     </>
   );
 }

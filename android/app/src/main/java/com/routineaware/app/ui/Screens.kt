@@ -47,7 +47,9 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.routineaware.app.Actions
 import com.routineaware.app.Permissions
+import com.routineaware.app.BuildConfig
 import com.routineaware.app.R
+import com.routineaware.app.edition.Edition
 import com.routineaware.app.location.Place
 import com.routineaware.app.collect.CollectorService
 import com.routineaware.app.data.ConsentCategory
@@ -103,6 +105,29 @@ fun SignInScreen(modifier: Modifier, onSignedIn: () -> Unit) {
         }
     }
 
+    // "Continue with Google" (full build only; Edition.googleSignIn is false in the FYP build).
+    fun google() = scope.launch {
+        if (!g.api.configured) {
+            message = context.getString(R.string.not_configured)
+            return@launch
+        }
+        busy = true
+        message = null
+        try {
+            val (raw, hashed) = googleNonce()
+            val token = Edition.googleIdToken(context, hashed) ?: return@launch
+            val session = g.api.signInWithIdToken(token, raw)
+            Actions.onSignedIn(context, session)
+            onSignedIn()
+        } catch (e: ApiException) {
+            message = authError(e)
+        } catch (e: IOException) {
+            message = e.message ?: e.javaClass.simpleName
+        } finally {
+            busy = false
+        }
+    }
+
     Column(
         modifier.fillMaxSize().padding(24.dp),
         verticalArrangement = Arrangement.Center,
@@ -138,7 +163,20 @@ fun SignInScreen(modifier: Modifier, onSignedIn: () -> Unit) {
         TextButton(onClick = { submit(create = true) }, enabled = ready, modifier = Modifier.fillMaxWidth()) {
             Text(stringResource(R.string.create_account))
         }
+        if (Edition.googleSignIn) {
+            Spacer(Modifier.height(8.dp))
+            OutlinedButton(onClick = { google() }, enabled = !busy, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.continue_with_google))
+            }
+        }
     }
+}
+
+/** A one-time nonce for Google sign-in: the raw value for Supabase and its hex SHA-256 for Google. */
+internal fun googleNonce(): Pair<String, String> {
+    val raw = ByteArray(32).also { java.security.SecureRandom().nextBytes(it) }.joinToString("") { "%02x".format(it) }
+    val hashed = java.security.MessageDigest.getInstance("SHA-256").digest(raw.toByteArray()).joinToString("") { "%02x".format(it) }
+    return raw to hashed
 }
 
 @Composable
@@ -280,6 +318,7 @@ fun RecordingTab(modifier: Modifier, onSignedOut: () -> Unit) {
             }
             Switch(checked = study.enabled, onCheckedChange = { g.study.setEnabled(it) })
         }
+        if (BuildConfig.FULL) DevicesSection()
         var chimes by remember { mutableStateOf(Chime.enabled(context)) }
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(R.string.chimes), Modifier.weight(1f))

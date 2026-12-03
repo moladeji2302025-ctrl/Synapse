@@ -41,6 +41,9 @@
     <string name="password">Password</string>
     <string name="sign_in">Sign in</string>
     <string name="create_account">Create account</string>
+    <string name="continue_with_google">Continue with Google</string>
+    <string name="devices">Devices</string>
+    <string name="this_phone">This phone</string>
     <string name="sign_out">Sign out</string>
     <string name="continue_">Continue</string>
     <string name="check_email">Check your email to confirm the account, then sign in.</string>

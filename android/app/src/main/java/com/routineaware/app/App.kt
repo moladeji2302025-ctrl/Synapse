@@ -68,6 +68,7 @@ class Graph(context: Context) {
         WideEngine(context, db.learned(), consent, places, calendar, session, actuator, voice)
     }
     val wideSync by lazy { WideSync(context, this) }
+    val presence by lazy { com.routineaware.app.wide.DevicePresence(this) }
     val briefs by lazy { com.routineaware.app.wide.Briefs(context, api) }
     val replanner by lazy { com.routineaware.app.wide.Replanner(context, planner, db.learned(), db.events(), places) }
 
