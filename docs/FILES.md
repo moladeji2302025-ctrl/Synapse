@@ -27,6 +27,9 @@ File-by-file living doc. Update it every build.
 ## docs/
 - `PROJECT_CONTEXT.md` — single source of truth: decisions, plan, current status, next steps.
 - `HOPE_REFERENCE.md` — Hope patterns to re-implement here (reference only).
+- `ARCHITECTURE.md` — components, data flow, sync and cross-device triggers, the automation engine, security and platform constraints (decided versus proposed marked).
+- `DATA_MODEL.md` — the built schema, the fixes planned for migration `0002`, proposed tables for the full product, the consent categories, data shapes, retention, export and deletion.
+- `PRIVACY.md` — what is captured and where it stays, the consent model, storage and security, connectors, the language model, user rights and the legal alignment points.
 - `FEATURES.md` — feature-by-feature living doc.
 - `FILES.md` — this file.
 - `dissertation/README.md` — the department's rules for the report (structure, formatting, Chapter 1 contents, citation minimums) plus the current title, aim, objectives and scope.

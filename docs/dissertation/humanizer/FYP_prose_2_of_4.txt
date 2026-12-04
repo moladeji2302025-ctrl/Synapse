@@ -1,0 +1,83 @@
+A real study of a few weeks cannot show how behaviour changes over months, but simulation can. A simulated student is a programme which behaves according to a defined set of rules, with added randomness, to mimic a real student. Since the rules are defined, the degree to which a system can recognise them can be analysed precisely. Artificial data generators have been constructed to evaluate context-aware recommendation systems (Rodríguez-Hernández et al., 2017). Simulated time has also been used to evaluate end-user automation (Savidis et al., 2021). Although simulated students are based upon behavioural assumptions, findings are presented as indicative rather than definitive, as a real student environment cannot be replicated.
+
+Real data is used to evaluate aspects of a system which cannot be analysed using simulation. StudentLife monitored the behaviour of 48 Dartmouth students throughout a 10 week term. Phone sensors recorded activity, conversation, sleep, location and application use (Wang et al., 2014). The data is anonymised and publicly available, which allows real student behaviour to be analysed.
+
+A simulated student is a programme that produces a stream of events from a known set of rules, with random noise added. Because the rules are known, the share recovered by a learner can be counted exactly.
+
+The simulator holds the true rules. On each simulated day it performs each rule with a probability of one minus the noise level η, and it adds random extra actions. A learner sees only the events and tries to recover the rules. A scorer then compares the recovered rules with the true ones.
+
+Precision, recall and F1 score the comparison. A true positive (TP) is a true rule that was recovered. A false positive (FP) is a recovered rule that is not true. A false negative (FN) is a true rule that was missed. They are given by Equations 2.13 to 2.15.
+
+Personal behaviour data is private. Despite the introduction of the European Union's General Data Protection Regulation, mobile phone applications continue extensively to monitor users (Kollnig et al., 2021). Location data especially requires careful handling. Techniques used to secure this include generalisation of locations and recording only location types rather than exact positions (Jiang et al., 2021). Privacy by design is an approach which embeds privacy within a product from the outset, rather than adding it in afterwards (Andrade et al., 2022). Minimising data capture is the most secure strategy as data which is never captured cannot be compromised. Practically this involves capturing the minimal necessary data and informing people about what is being done with it. Individuals must then be able to determine how it is handled.
+
+Within Nigeria, the Nigeria Data Protection Act 2023 governs the handling of personal data. Mahmoud et al. (2025) investigate how this legislation applies to novel technologies.
+
+Privacy by design builds privacy into a system from the start (Andrade et al., 2022). Row-level security is a database rule that lets each user see only the rows that belong to them.
+
+A policy is applied to every request. A row is returned to a user u only if it carries that user's identity, as Equation 2.16 states.
+
+Only if accepted will a system be successful. The Technology Acceptance Model proposes that people accept a system if they consider it both valuable and easy to use (Davis, 1989). The Unified Theory of Acceptance and Use of Technology includes further variables relating to social influence and facilitating conditions (Dwivedi et al., 2019). The TAM was successfully used to analyse the uptake of ChatGPT by university students (Zogheib & Zogheib, 2024).
+
+The System Usability Scale comprises 10 questions and is scored out of 100 (J. R. Lewis, 2018). Being concise, repeatable and widely used, it allows systems to be compared. Everyday executive function can be assessed using the Adult Executive Functioning Inventory (ADEXI), a 14 question questionnaire assessing working memory and inhibition (Holst & Thorell, 2018). Good internal consistency exists, meaning that it is suitable for assessing individuals at the beginning and end of a study. ADEXI does not diagnose any condition.
+
+The Technology Acceptance Model (TAM) explains the use of a system through two beliefs. These are perceived usefulness and perceived ease of use (Davis, 1989). The Unified Theory of Acceptance and Use of Technology (UTAUT) adds social influence and facilitating conditions (Dwivedi et al., 2019).
+
+In TAM, the two beliefs shape the intention to use, and the intention leads to actual use. In UTAUT, performance expectancy, effort expectancy and social influence shape the intention, while facilitating conditions and the intention shape use. Both models are structures of linked factors, so no single equation defines them.
+
+The System Usability Scale (SUS) is a questionnaire of ten items that gives a usability score from 0 to 100 (J. R. Lewis, 2018). It is short, so it is quick to complete.
+
+Each item is rated from 1 to 5. Odd items are worded positively and even items negatively. The ratings are converted to a 0 to 4 scale, summed and multiplied by 2.5, as in Equation 2.17. Here x_i is the rating of item i.
+
+The Adult Executive Functioning Inventory (ADEXI) is a self-report questionnaire of 14 items on working memory and inhibition in everyday life (Holst & Thorell, 2018). It measures everyday functioning and does not diagnose any condition. A student rates each statement, and the ratings are summed, as in Equation 2.18.
+
+Agile development builds software in short cycles. Each cycle ends with a working version that can be tested (Hoda et al., 2018). A cycle consists of planning, building, testing and review. A fault is found early, because each version is tested before the next cycle begins.
+
+This section reviews the named systems that are closest to the proposed system. Each one is described in the same way: its authors, the problem it addressed, its aim, its methods, its results and its limitations. The systems fall into four groups. TYDR, RecencyMiner and StudentLife collect or analyse phone behaviour. RoutineMaker and laTAPE automate behaviour from rules or learned routines. AutoDroid, AppAgent and FingerTip 20K are based on language models. SortOut supports students' time management. Table 2.10 compares them with the proposed system.
+
+Table 2.10 sets the reviewed systems beside the aspects that the proposed system adds.
+
+Executive function is integral to students' lives and is readily impaired (Auerbach et al., 2018; del-Valle et al., 2024). Assistance can be provided by both professional personnel and through consistent self-management (Anastopoulos et al., 2021; Gilbert et al., 2020). Current systems merely analyse behaviour (Banovic et al., 2016; Sarker et al., 2019b). One prototype did permit behaviour automation but did not include behaviour management (Antila et al., 2012). Other systems necessitate people to manually design or construct rules (Ariano et al., 2022; Mattioli & Paternò, 2025). No existing system analyses manually executed student tasks and allows individual tasks to attain their own level of automation. Nor is this integrated with a behaviour management system which has been tested for executive function. The proposed system addresses this gap, and Chapter Three describes how.
+
+This chapter describes how each objective in Section 1.3 is met. Sections 3.2 to 3.6 take the objectives in order: data collection, system design, implementation, offline evaluation and evaluation with students. Each section applies the methods reviewed in Chapter Two to the proposed system.
+
+The first objective is to collect phone behaviour data from 15+ students for 6 weeks, with a consent toggle for each data type. This section describes what is recorded, how it is recorded, how consent and privacy are handled and which public dataset is used alongside it.
+
+Activity data collection is the recording of what a phone does and what its owner does with it. It uses sensors, system logs and system broadcasts. Passive collection happens without the person acting, so it needs consent and clear limits (Section 2.4).
+
+The system records four kinds of data: app opens, charging events, location and changes to Do Not Disturb. Each has its own consent toggle, so a student can allow some and refuse the rest. Calendar entries are read only when the student grants calendar access, and they supply the calendar state attached to each change.
+
+On Android, each source has its own interface. The usage statistics service reports which app was in the foreground and for how long, once the user grants access. It reads neither the screen nor what the user types. A receiver reports charging events. The location service reports position readings. A listener reports changes to Do Not Disturb, once the user has allowed the app to manage it. Whether ringer changes can also be observed is checked early in the build.
+
+Figure 3.1 shows the path of the data. Each source passes through its own consent toggle, and only permitted records reach the phone's store. The phone then uploads sessions and named places. Raw location trails stay on the phone. A session is a record of an app, its opening time and its closing time. Its length is given by Equation 3.1.
+
+Each manual change to Do Not Disturb is stored with its time, place and calendar state, and nothing else. A change to Do Not Disturb is chosen because it is a small act with a clear context. The system therefore does not claim that silencing the phone cures distraction. It automates a choice that students already make. These records are the raw material for the routine learner and the task learner described in Section 3.3. Passwords, card details, typing and screen content are never recorded.
+
+Only sessions and named places are uploaded, and raw location trails stay on the phone. This limits what the database holds, and it matches advice on collecting as little as possible. The data collected adds to the thin base of African student device data (Busso et al., 2025; Kizito et al., 2025). A student can withdraw consent at any time, and withdrawal stops collection at once.
+
+Data is gathered for a data type only once the student has switched that type on, and the system indicates when data is being captured. Students can at any time download or remove their data. Passwords, card details, typing and screen information are never captured. Queries relating to concentration and problems can relate to health and are hence also regarded as sensitive data. The Nigeria Data Protection Act 2023 governs this handling (Mahmoud et al., 2025). Ethics approval is obtained before data capture, and all participants are directed to the Student Counselling Unit.
+
+Privacy by design is applied in four layers, as Figure 3.2 shows. Consent toggles decide what is captured. A filter on the phone keeps raw location trails there. The upload carries only sessions and named places. The database then applies the row-level security policy of Equation 2.16 to every request.
+
+Every student's data is therefore isolated from every other student's. Students can export or delete all of their data, and withdrawal of consent stops collection at once.
+
+A public dataset of student phone data is obtained for offline evaluation. StudentLife is used for this purpose (Wang et al., 2014; Section 2.12). It holds location, activity and application use, so place finding and arrival prediction can be tested on real student routines. It does not record Do Not Disturb settings, so task discovery cannot be evaluated with it and is evaluated with the simulator and the live study instead. The data is used only in accordance with its terms of use, no individual can be recognised, and only those parts of the system that the data can test are run on it.
+
+The second objective is to design the behaviour pattern analyser, behaviour analyser, automation policy, day scheduler and automation rules. The design is documented with Unified Modelling Language (UML) diagrams and detailed algorithms with fixed thresholds, which are called static criteria in Chapter One. The behaviour pattern analyser is called the routine learner in this chapter (Section 3.3.2), and the behaviour analyser is called the task learner (Section 3.3.3). The day scheduler is described in Section 3.3.4, the automation policy in Section 3.3.5 and the automation rules in Section 3.3.6, where the rule engine runs them. Section 3.3.7 shows how the parts fit together.
+
+The system analyses the location data, finds clusters with DBSCAN (Section 2.5.1) and labels a small set of places. Students decide what each place is called and the system makes no assumptions. A student may have different named places for where they study, and each named place can have its own tasks.
+
+As an example, suppose a student's phone records 40 readings in the library over two hours, and six more along the path from the hostel. With ε of 50 metres and minPts of 5, the 40 library readings form one place, and the six scattered readings are ignored as noise. The student names the place once, and a new cluster forms if the student later studies elsewhere. The 50-metre distance and the minimum of five readings are starting values that the pilot study tunes.
+
+Location from internet addresses was rejected, because it cannot tell one building from another. Named places also hold far less personal information than a continuous record of movement.
+
+Arriving at a place is the usual trigger for an action, and it can fire late or wrongly (Section 2.5). The system therefore treats arrival as a judgement with some error. For every arrival it records the delay between the student reaching the place and the action, as in Equation 3.2. It also counts every action that fires when the student is not there, and it reports both counts as results. A false trigger does little harm when the system warns the student first and the student can cancel. These counts show how far a place-based trigger can be trusted on a student's own phone.
+
+A routine is written as a pair of a context and an action, as in Equation 3.3. The context combines the weekday, the hour and the place. A routine exists when the same action follows the same context often enough to be predicted. Each new observation strengthens or weakens the pair, so the learned routine follows the student as the term changes.
+
+The learner groups records into time slots made of a weekday, an hour and a place and counts how consistently an activity appears in each slot across weeks (Section 2.6.2). A routine needs at least three observations of its weekday slot, support of at least 0.67 and confidence of at least 0.6 (Section 2.6.1). Weaker rules are kept in reserve, and the system does not act on them until they strengthen. The system uses the most specific level that holds, so a Monday routine is never confused with a Friday one. Counting is cheap enough to repeat every night as new records arrive, so it runs on the phone.
+
+Old patterns fade through recency weighting (Section 2.6.3). The system halves the weight of a record after four weeks, so a record from four weeks ago counts half and one from eight weeks ago counts a quarter. The weighted values replace the raw counts in Equations 2.6 to 2.8. The evaluation compares the learner with a static segmentation baseline, which is a fixed three-slot day. It also runs the learner with recency weighting switched off, so the results show whether recency weighting helps. Pattern mining was chosen over deep learning because it suits a few weeks of personal data and gives results that can be explained.
+
+Observation takes place in weeks 1 to 3, so each weekday is seen at least three times before a routine is proposed. A pattern seen fewer than three times stays provisional. Every routine is rechecked as new data arrives, and week numbers may shift with term and holiday variations, so a routine may still be in the process of being learnt. Only once a routine is fully learnt does the system make recommendations, and it never enacts a behaviour that belongs to an unlearnt pattern. Figure 3.3 shows how observation, planning and automation follow one another across the six-week study.
+
+A task is an action that a student takes at a regular time or place. For example, a student switches on Do Not Disturb in a lecture hall on Monday morning. Written as a condition-action rule (Section 2.7.1), the task has the form of Equation 3.4. It is learned from the student's own behaviour instead of being written by the student.

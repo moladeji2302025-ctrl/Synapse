@@ -1,0 +1,29 @@
+Language model agents that rely on text alone have limited awareness of their environment, and operating phone apps usually requires back-end access to the system.
+
+To introduce a multimodal agent framework that operates smartphone apps without back-end access to the system.
+
+The agent operates apps through a simplified action space representing common human actions such as tapping and swiping. It learns to use a new app either by exploring it autonomously or by observing human demonstrations, and this builds a knowledge base which it draws on when carrying out tasks.
+
+The agent was tested on 50 tasks across 10 apps, including social media, email, maps, shopping and image editing. The authors report that it handled a diverse range of high-level tasks.
+
+The simplified action space does not support multi-touch or irregular gestures, which the authors say may restrict the agent in some scenarios. It also waits for a task to be given, and it is generic.
+
+Current mobile agents rely on explicit instructions. They do not use context such as location, time and user profile, or history, to make proactive suggestions, and they ignore personalised ways of carrying out tasks. The authors link this to a lack of suitable training data and benchmarks which hold user-related information.
+
+To introduce a benchmark with two tracks: proactive task suggestion, in which the agent analyses past intents and the current state to infer the user's most probable current intent, and personalised task execution, in which the agent follows the user's action preferences.
+
+The benchmark is built from 20,000 unique human demonstrations of multi-step Android interactions. Over one month, 95 users recorded 21,437 episodes covering 506 apps in their daily phone use. Generalist language models and agents built for GUI control were tested, and a 7-billion-parameter model was fine-tuned on the data.
+
+In proactive task suggestion, the best generalist model predicted the user's intent in 12.8% of cases, against 30.3% for 20 human annotators. In personalised task execution, the best result was 38.5% task success, from the GUI-control model UI-TARS-1.5-7B. The action sequences of all models were close to those of other users, so the agents did not follow a particular user's preferences. Fine-tuning on the data improved suggestion success and brought actions closer to user preferences.
+
+All 95 contributors live in mainland China and mainly use Chinese third-party apps, so habits may differ in other regions. Only one 7-billion-parameter model was fine-tuned. Stored screenshots could still allow a person to be recognised. It is a benchmark and is not a system for students.
+
+Most stress apps use emotion-focused coping, but time shortage is a major source of student stress.
+
+To evaluate the effectiveness of a persuasive time management app, SortOut, in improving time management behaviour and reducing stress.
+
+A prior study of 502 students and five structural equation models identified the time management factor with the greatest influence on a student's perceived control over time. SortOut was then designed and refined with 69 students. A 4-week field study with 34 students followed, with one-to-one interviews with 11 students.
+
+After use, students showed improved time management behaviour, higher academic self-confidence and lower stress than at baseline, and they found the app easy to use.
+
+It requires manual task input. The abstract states no limitations.

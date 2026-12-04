@@ -1,0 +1,565 @@
+FYP REPORT: ALL TEXT CHANGES FOR HUMANIZING
+Prepared 2026-12-03 from Prof Aderonke Oni's comments on the Google Doc.
+
+HOW TO USE THIS FILE
+1. Humanize only the prose that sits under a line starting "TEXT:" (or a "-" bullet inside a PROSE block).
+2. Do not change: the tags in square brackets such as [2.2-intro], the headings, the section, figure, table and equation numbers written inside the prose (for example "Section 2.5.1", "Figure 3.4", "Equation 2.6"), the citations in brackets, any number, or any term in capitals such as DBSCAN or ADEXI.
+3. Keep British English. No italics. Keep every fact and every citation exactly as written.
+4. Blocks marked DO NOT HUMANIZE are captions, source lines, equations and table labels. Leave them alone.
+5. No gaps are marked now. If you add a double-square-bracket marker yourself, I will treat it as a note to resolve.
+6. Send the file back with the tags intact. I will place each block into the document under the matching tag.
+
+NEW REPORT STRUCTURE
+Chapter 1 stays as it is, with the edits in Part A (already applied in FYP_Report_Ch1_supervisor_edits.docx).
+Chapter 2 now only reviews existing systems, methods and techniques (Part B).
+Chapter 3 is new. It holds everything about the proposed system, objective by objective (Part C).
+The reviews of named systems are in Part D. Captions and sources are in Part E. The log of what moved is in Part F.
+
+Section numbers used in the text below:
+2.1 Preamble
+2.2 Students' Executive Function (2.2.1 Executive Function and Prospective Memory; 2.2.2 Factors that Weaken Executive Function; 2.2.3 Existing Support for Students with Executive Function Difficulties; 2.2.4 Cognitive Offloading)
+2.3 Routines and Habits
+2.4 Collecting Activity Data on Android
+2.5 Location and Places (2.5.1 DBSCAN Clustering; 2.5.2 Arrival Detection)
+2.6 Learning Routines from Data (2.6.1 Association Rules; 2.6.2 Periodic Pattern Mining; 2.6.3 Recency Weighting)
+2.7 Trigger-Action Rules (2.7.1 Condition-Action Rules)
+2.8 Daily Planning
+2.9 Task Automation
+2.10 Levels of Automation (2.10.1 Estimating Acceptance)
+2.11 Alerts
+2.12 Evaluation Data (2.12.1 Simulated Students and Evaluation Measures)
+2.13 Privacy, Consent and Data Security (2.13.1 Privacy by Design and Row-Level Security)
+2.14 Evaluation and Acceptance (2.14.1 TAM and UTAUT; 2.14.2 System Usability Scale; 2.14.3 Adult Executive Functioning Inventory)
+2.15 Agile Development
+2.16 Review of Existing Systems
+2.17 Gap Analysis
+3.1 Introduction
+3.2 Objective 1: Collecting Phone Behaviour Data (3.2.1 Android Activity Data Collection; 3.2.2 Consent, Privacy and Ethics; 3.2.3 Public Dataset)
+3.3 Objective 2: System Design (3.3.1 Places and Arrival; 3.3.2 Routine Learner; 3.3.3 Task Learner; 3.3.4 Day Scheduler; 3.3.5 Automation Policy; 3.3.6 Rule Engine and Alerts; 3.3.7 System Architecture)
+3.4 Objective 3: Implementation
+3.5 Objective 4: Offline Evaluation
+3.6 Objective 5: Evaluation with Students
+
+
+==========================================================================
+PART A. CHAPTER 1 (ALREADY APPLIED IN THE .DOCX)
+==========================================================================
+
+[A-1.2-deleted] DELETED from 1.2 Statement of the Problem (Prof Oni: "?" and "what is this?"):
+- "The project has implemented this design as an Android application. A Supabase server underpins the application and agile, short development cycles were utilised."
+- "For offline evaluation, simulated students with defined rules were examined along with the aforementioned public student phone behaviour dataset. A static segmentation baseline, a never-increase baseline and a static criterion baseline were also analysed. For live evaluation, weeks 1-3 involved observation and behaviour analysis. Weeks 4-6 focused on implementing and toggling on and off the day scheduler and automation. Table 1.1 indicates how each objective has been addressed and what has been produced."
+Their useful content now sits in 1.4. Table 1.1 moved from 1.2 to 1.4.
+
+[A-1.2-uml] In 1.2, the last sentence of the second paragraph now reads:
+TEXT: These have been designed using Unified Modelling Language (UML) diagrams and detailed algorithm descriptions incorporating static criteria.
+
+[A-1.3-objectives] 1.3 Aim and Objectives. Objective 1 (requirements) is deleted and the rest renumbered. Objectives 1 and 2 were made precise on Prof Oni's latest note.
+TEXT:
+1. To collect phone behaviour data from 15+ students for 6 weeks, with a consent toggle for each data type.
+2. To design the behaviour pattern analyser, behaviour analyser, automation policy, day scheduler and automation rules.
+3. To implement the design as a Kotlin Android application with a Supabase server.
+4. To perform offline evaluation of the behaviour analysers and automation policy.
+5. To evaluate the system with students through precision and recall, day scheduler error, automation acceptance, reversal and false automation, usability, executive function and missed appointments.
+
+[A-1.4-methodology] 1.4 Methodology, rewritten (it now carries the details removed from 1.2 and from the objectives):
+TEXT: Particular methodologies have been employed to achieve each objective and produce specific outputs. Behaviour, charging, location and Do Not Disturb behaviour data has been gathered from 15+ students for 6 weeks using an Android data gathering application which incorporates consent toggles. A public student phone behaviour dataset has also been obtained. Standard design documentation has been prepared, using UML diagrams and detailed algorithms incorporating static criteria. Development occurs in short agile cycles producing testable versions (Hoda et al., 2018). Offline evaluation has been undertaken using simulated students with defined rules and the public dataset, and the results are compared with a static segmentation baseline, a never-increase baseline and a static criterion baseline. For live evaluation, weeks 1-3 involved observation and behaviour analysis. Weeks 4-6 then implemented and toggled on and off the day scheduler and automation. Students completed the System Usability Scale (SUS) and the Adult Executive Functioning Inventory (ADEXI), and their missed appointments were compared between automation-on and automation-off days. Table 1.1 summarises the methodologies and outputs.
+
+[A-1.7-structure] 1.7 Report Structure. To be replaced (the old text still described Chapter Two as covering the system's components and Chapter Three as including requirement analysis):
+TEXT: This report is divided into 5 chapters. Chapter One provides an introduction, identifies the problem and details the aim and objectives. It also describes the methodologies and significance and scope of the study. Chapter Two reviews the literature on students' executive function and the existing methods, techniques and systems that relate to the study, and it states the gap that remains. Chapter Three describes the methodology objective by objective, covering data collection, system design, implementation, offline evaluation and evaluation with students. Chapter Four details system implementation and both offline and live evaluations. Chapter Five summarises the study, identifies its contribution and makes recommendations. Finally, a reference list is presented.
+
+Table 1.1: row 1 ("To establish requirements") deleted and rows renumbered 1 to 5. Row titles: 1. To gather data; 2. To design the system; 3. To implement the system; 4. To conduct offline evaluation; 5. To evaluate with students.
+
+
+==========================================================================
+PART B. CHAPTER 2 LITERATURE REVIEW
+==========================================================================
+Chapter title lines: "CHAPTER TWO" and "LITERATURE REVIEW".
+
+--- 2.1 Preamble --------------------------------------------------------
+[2.1-a] (replaces the old preamble)
+TEXT: This chapter reviews the existing systems, methods and techniques on which the proposed system draws. It begins with students' executive function, the factors that weaken it and the support that is available (Section 2.2). It then reviews the methods used to learn routines and tasks from phone data. These are routines and habits, the collection of activity data on Android, location and places, pattern mining, trigger-action rules, daily planning, task automation, levels of automation and alerts (Sections 2.3 to 2.11). Next it covers evaluation data, privacy and consent, acceptance models and questionnaires, and agile development (Sections 2.12 to 2.15). Existing systems are then reviewed one by one (Section 2.16), and the gap that remains is stated (Section 2.17). Chapter Three describes how the proposed system applies each method.
+
+--- 2.2 Students' Executive Function ----------------------------------
+[2.2-intro] NEW introduction (Prof Oni: "introduce the section"; the heading was hanging)
+TEXT: This section reviews the evidence on how executive function supports students' work. It covers executive function and prospective memory, the everyday and health factors that weaken them, the support that exists and its limits, and cognitive offloading as a way of reducing the effort of remembering.
+
+[2.2.1-a] KEEP unchanged: "Executive function is the set of mental processes that manage behaviour. Working memory holds information in mind..." (first paragraph of 2.2.1)
+[2.2.1-b] KEEP unchanged: "Prospective memory is where everyday lapses cluster. A five-day diary study..." (second paragraph)
+[2.2.1-c] EDITED. The first sentence repeated the definition already given in [2.2.1-a], so it is removed. Figure 2.1 is removed (Chapter 2 now has no author-made figures), so "shown in Figure 2.1" is cut.
+TEXT: Prospective memory is the ability to remember to carry out an intention at a later moment, such as attending a lecture at ten. It differs from remembering past events, because nothing prompts it except the right moment or place. Three processes support it. Working memory holds the intention in mind, inhibition blocks competing activity, and shifting moves attention to the task when its time arrives. A prospective memory task has four stages. The intention is formed. A delay follows while other tasks fill the day. A cue or the intended time then arrives, and the intention is retrieved and carried out. A lapse occurs when the intention is not retrieved at the right moment. The action is then missed or late. Nothing in the environment supplies the cue unless the person has arranged for something to do so.
+
+[2.2.2-a] KEEP unchanged: "Everyday conditions weaken executive function in almost everyone..."
+[2.2.2-b] KEEP unchanged: "Health conditions add to the load. In 13,984 first-year students..."
+
+[2.2.3-heading] HEADING changes from "2.2.3 Existing Support" to "2.2.3 Existing Support for Students with Executive Function Difficulties" (Prof Oni: "for what?")
+[2.2.3-a] KEEP unchanged: "Support works but is hard to reach. Cognitive behavioural therapy (CBT)..."
+
+[2.2.4-a] EDITED (Figure 2.2 is removed, so the reference to it is cut)
+TEXT: Cognitive offloading is the use of external aids, such as notes and alarms, to cut the mental demand of a task (Risko & Gilbert, 2016). Offloading follows a loop with two components. The first is the source of the intention, and the second is the cue that reaches the person at the right time. In manual offloading the student is the source and writes the cue. Setting it up is the costly step, because it takes time and effort at a busy moment (Gilbert et al., 2020). In automated offloading, the system observes the routine, forms the intention itself and delivers the cue. The student performs no set-up step.
+[2.2.4-b] EDITED (the last sentence was about this project and is made general)
+TEXT: In three experiments, participants chose external reminders even when unaided memory would have paid more (Gilbert et al., 2020). The same work shows what a reminder costs: the time and effort to set it up. A student whose executive function has slipped may not set one up. The help is lost when it is most needed. A form of offloading that needs no set-up would avoid this cost.
+[2.2.4-c] EDITED (two sentences from the old 2.16 added; the closing sentence about "this project" made general; a stray double full stop removed)
+TEXT: Existing tools keep that cost and add another: the user must remember the tool itself. A scoping review of apps for ADHD started from 3,474 candidates and analysed 46. Most focused on cognitive training or diagnosis, and only 2 of 35 commercial apps had medical endorsement (Hernández-Capistrán et al., 2025). In a study of a CBT app, 95 of the 240 adults who began completed the seven-week assessment (Knouse et al., 2022). Text-message reminders did not raise completion of an online programme for 109 adults with ADHD (Nordby et al., 2022). Digital self-regulation tools help people manage their phone use, but they do not manage their days (Monge Roffarello & De Russis, 2023). A design study with 20 university students with ADHD proposed ways of structuring task management, but no system was built (Zhu et al., 2026). A system that learns the routine and acts on it would remove both costs, since it needs no set-up. This can be called automated cognitive offloading.
+
+--- 2.3 Routines and Habits ---------------------------------------------
+[2.3-a] EDITED. "As previously mentioned" removed (nothing had been mentioned). "Gardiner" corrected to "Gardner" to match the reference list. Capital letters fixed. The sentence "This project is based on such a system." is removed (system material).
+TEXT: Routines are behaviours which recur within specific contexts. These are behaviours that a person regularly chooses to do, for example, reading work emails upon entering an office (Banovic et al., 2016). Habits are highly related to routines. Individuals automatically perform a behaviour in response to a specific context, and this behaviour is learnt through being done in that context (Gardner et al., 2022). Systems could be developed to learn these routines and thus relieve individuals of the need to recall information associated with them.
+[2.3-b] NEW (replaces the sentence "Throughout history, phone usage has been studied..." and uses two studies that were in the old 2.16)
+TEXT: Phone use has long been studied in relation to people's routines. Models of routine behaviour have been built from observed behaviour (Banovic et al., 2016), and changes in people's daily behaviour have been analysed from phone use (Koch et al., 2020). More recent work favours recent behaviour over older records (Sarker et al., 2019b).
+[2.3-c] EDITED (the sentences about weeks 1 to 3 and "never enact" moved to Chapter 3, Section 3.3.2)
+TEXT: It takes time to become habituated to a behaviour. A meta-analysis of habit formation found that this typically took about 2 months (Singh et al., 2024). Individuals can, however, become habituated to behaviours in as little as a few days and up to nearly a year. A learning system therefore needs to avoid assuming that a routine is fully learnt until after several weeks of observation.
+DELETED from 2.3: the empty sub-heading; the "Definition." paragraph (it repeated the text above; Prof Oni: "check, there are some repetitions"); Equation 2.1 and the "Application to this study" paragraph with Figure 2.3 (moved to Chapter 3, Section 3.3.2).
+
+--- 2.4 Collecting Activity Data on Android ---------------------------
+(The sub-section 2.4.1 and everything about how the system records data moved to Chapter 3, Section 3.2.1, as Prof Oni asked. Only the literature stays.)
+[2.4-a]
+TEXT: Phones record everyday activity through sensors and usage logs. Harari et al. (2016) describe how researchers use phones to collect behavioural data, and the practical and ethical problems that follow. Some of the data is passive, recorded without the person doing anything, as with charging, movement and network changes. App usage is the richest source. Records of which app opens, when and for how long support prediction of later behaviour (Li et al., 2022).
+[2.4-b]
+TEXT: Large public datasets of device use include few or no African countries (Busso et al., 2025). MakOne, from 72 university students in Uganda, is among the few African datasets of student device behaviour (Kizito et al., 2025).
+[2.4-c]
+TEXT: A change to Do Not Disturb is a small act with a clear context. Researchers have recorded changes of ringer mode and studied the contexts behind them (Komninos et al., 2021). A survey of 386 smartphone users in Belgium found few direct links between preferred ringer mode and phone use or digital stress (Nassen & Karsay, 2026).
+
+--- 2.5 Location and Places -----------------------------------------
+(Prof Oni asked "is this needed?" about the old opening text. It is cut to one short paragraph of literature. The example, the system parameters and the arrival measures moved to Chapter 3, Section 3.3.1.)
+[2.5-a]
+TEXT: Phones can establish where they are by using a satellite, WiFi or mobile mast, and location can be hard to measure inside buildings. Readings can be grouped into places using the density based spatial clustering of applications with noise method (DBSCAN), which organises data into clusters and disregards the rest (Schubert et al., 2017). Arriving at a place is the usual trigger for an action, and it can fire late or wrongly. Location readings arrive sparsely and at irregular times, which makes it hard to tell reliably when a person has reached a place (Nguyen & Krumm, 2022).
+
+[2.5.1-a] (heading "2.5.1 DBSCAN Clustering")
+TEXT: DBSCAN groups points that lie densely together and marks isolated points as noise (Schubert et al., 2017). It needs no preset number of clusters, which suits settings where the number of places is not known in advance. Two parameters control it. The radius ε is the largest distance at which two points count as neighbours. The value minPts is the number of neighbours that makes a region dense. A point with at least minPts neighbours within ε is a core point. A point within ε of a core point is a border point. All other points are noise. A cluster grows from a core point by joining the neighbours of every core point it reaches.
+[2.5.1-b]
+TEXT: Equations 2.1 and 2.2 define the neighbourhood of a point p in the set of readings D and the core condition. Equation 2.3 gives the distance d between two readings on the Earth's surface. Here φ is latitude, λ is longitude and R is the Earth's radius of 6,371 km.
+
+[2.5.2-a] (heading "2.5.2 Arrival Detection")
+TEXT: Arrival detection decides that a person has reached a named place, so that an action can fire. Phones commonly do this with a virtual boundary around the place, called a geofence (Nguyen & Krumm, 2022).
+[2.5.2-b]
+TEXT: Each new location reading is compared with the centre c of the place. If the distance is no more than the place radius r, the person is inside, as Equation 2.4 states. Readings arrive sparsely, so arrival is recognised at the first reading inside the boundary, which may be late (Nguyen & Krumm, 2022). The delay is given by Equation 2.5, where t_arrival is the true arrival time and t_detect is the time of the first reading inside.
+
+--- 2.6 Learning Routines from Data -----------------------------------
+[2.6-a] (the system-specific sentences moved to Section 3.3.2)
+TEXT: Pattern mining finds regularities in large collections of records. Association rules, the best-known result, have the form "when A happens, B tends to happen" (Agrawal et al., 1993). Many routines repeat at regular intervals, such as every weekday morning, and periodic pattern mining looks for patterns that recur at such intervals (X. Zhang et al., 2022). Routines are not fixed, so old patterns must fade, and favouring recent behaviour predicts phone use better than treating all history alike (Sarker et al., 2019b). Fixed time slots shared by all users hide individual differences (Banovic et al., 2016; Sarker et al., 2019b). Deep learning can predict app use from context with high accuracy (Xia et al., 2020). It needs large amounts of data and gives results that are hard to explain. Pattern mining, in contrast, suits a few weeks of personal data.
+
+[2.6.1-a] (heading "2.6.1 Association Rules")
+TEXT: An association rule has the form A → B. It states that when A occurs, B tends to occur (Agrawal et al., 1993). Rule mining searches large sets of records for such rules.
+[2.6.1-b]
+TEXT: A rule has an antecedent A, a consequent B and two scores. Support is the share of all records that contain both A and B, as in Equation 2.6. Confidence is the share of records containing A that also contain B, as in Equation 2.7. Suppose a timetable app opens on 6 of 8 Monday mornings. Then A is Monday morning, B is the timetable app and the confidence is 6 ÷ 8, or 0.75. Raw counts alone would favour frequent but trivial actions, so confidence is used to judge each rule.
+
+[2.6.2-a] (heading "2.6.2 Periodic Pattern Mining")
+TEXT: Periodic pattern mining finds patterns that recur at regular intervals (X. Zhang et al., 2022). A weekly pattern, such as an activity every Monday morning, has a period of one week.
+[2.6.2-b]
+TEXT: The method divides time into slots, such as a weekday and an hour. For every slot, it counts the weeks in which an activity appeared and compares this with the weeks observed, as in Equation 2.8. The result is the consistency of the activity in that slot. For example, an app that opens in 6 of 8 Monday morning slots has a consistency of 6 ÷ 8, or 0.75. The method needs only one pass over the records, so counting is cheap enough to repeat as new records arrive.
+
+[2.6.3-a] (heading "2.6.3 Recency Weighting"; "Overview of" dropped from the heading)
+TEXT: Recency weighting gives newer records more influence than older ones, so that a pattern can change as a person's life changes (Sarker et al., 2019b).
+[2.6.3-b]
+TEXT: Each record receives a weight that falls with its age a, in weeks. With a half-life of h weeks, the weight halves every h weeks, as in Equation 2.9. Weighted support then replaces the raw count, as in Equation 2.10, where w_i is the weight of record i. With a half-life of four weeks, as an example, a record from four weeks ago counts half, and one from eight weeks ago counts a quarter.
+
+--- 2.7 Trigger-Action Rules ------------------------------------------
+(Renamed from "2.7 Discovering Tasks from Behaviour". The description of how this system finds tasks moved to Chapter 3, Section 3.3.3. The literature stays, as agreed.)
+[2.7-a]
+TEXT: Trigger-action programming lets end users write rules of the form "when a condition holds, carry out an action". For example, a student could write the rule "when in the lecture hall on a Monday morning, switch on Do Not Disturb". Smartphone and augmented-reality tools have been built to make writing such rules easier (Ariano et al., 2022). A location-aware tool supports rules whose condition is a place (Deng et al., 2024). In all of these, the user writes the rule. A student whose planning has slipped may never write it. This is the set-up cost described in Section 2.2.4.
+[2.7-b]
+TEXT: Recent work offers help with choosing rules. A system for smart homes recommends personalised daily automations, and the user then builds them (Mattioli & Paternò, 2025).
+
+[2.7.1-a] (heading "2.7.1 Condition-Action Rules")
+TEXT: A condition-action rule states that when a set of conditions holds, a given action is carried out. A rule engine watches for the conditions and runs the matching action. A rule with conditions c1 to ck fires at time t when all of them hold, as in Equation 2.11.
+
+--- 2.8 Daily Planning ------------------------------------------------
+(The old 2.8 and 2.8.1 described the proposed planner and moved to Section 3.3.4. This new text reviews literature already in the reference list.)
+[2.8-a]
+TEXT: Good time management is linked with good health and performance (Aeon et al., 2021). Tools to support it exist. SortOut, a persuasive time management app, was followed by improved time management behaviour and lower stress in students, but it depends on manual task input (Alhasani & Orji, 2025). An expert discussion explored the communication of suggestions and the provision of reflection facilities in time management systems (Jeromela & Conlan, 2023).
+
+--- 2.9 Task Automation ----------------------------------------------
+(RoutineMaker moved into the system reviews in Section 2.16. The system-specific sentences moved to Section 3.3.6.)
+[2.9-a]
+TEXT: Phone tasks can be automated in two main ways. In rule-based tools, the user writes the rule (Section 2.7). In newer systems based on language models, an agent performs functions on an Android phone from text input (Wen et al., 2024), or learns to use apps by interacting with them (C. Zhang et al., 2025). In a recent benchmark of proactive and personalised phone agents, the best performing generalist model identified the task a user intended in only 12.8% of cases, compared with 30.3% for human annotators (Yang et al., 2026). Such agents are widely applicable, but they may also give incorrect outputs. Strong automation and human control can be combined (Shneiderman, 2020). Individual systems are reviewed in Section 2.16.
+
+--- 2.10 Levels of Automation -----------------------------------------
+[2.10-a] KEEP unchanged: "There are varying degrees of automation. Within vehicle assistants there are five levels of proactiveness..." (the paragraph that ends "...their confidence in it is likely to evolve.")
+[2.10-b]
+TEXT: A level of automation sets how much a system does without asking. Low levels only advise, and high levels act (Du et al., 2024). A feedback learner was suggested for a smart home environment to improve user automation using the user's responses (Busetty & Mishra, 2021).
+
+[2.10.1-a] (heading "2.10.1 Estimating Acceptance")
+TEXT: In uncertain situations, a probability can be assigned to a potential outcome. A common starting point is to assume equal probabilities of acceptance and rejection before any answer has been given (Russo et al., 2018). This is a Beta distribution with both parameters equal to one.
+[2.10.1-b]
+TEXT: For each item that can be accepted or rejected, an accepted count k and a rejected count m are kept. The estimate p of the chance of acceptance is then given by Equation 2.12, where n is the number of answers. The estimate needs no training and is recalculated after each answer.
+
+--- 2.11 Alerts -------------------------------------------------------
+[2.11-a]
+TEXT: An alert-issuing system must determine both the content and timing of alerts. Whilst set-time alerts have had differing impacts on students' study habits (Nobbe et al., 2024), appropriate proactivity is desirable but only in suitable contexts. Poorly-timed alerts are vexatious (Zargham et al., 2022). Expectations of proactiveness differ and many wish to control the extent to which a system proactively acts (Meurisch et al., 2020).
+[2.11-b]
+TEXT: Alert timing also influences utility. Condition-based alerts reach people when they are relevant. By contrast, time-based alerts are issued irrespective of where a person is, and may therefore arrive at inappropriate times.
+
+--- 2.12 Evaluation Data ----------------------------------------------
+(Heading shortened from "Evaluation Data - Simulation and an Open Dataset".)
+[2.12-a]
+TEXT: A real study of a few weeks cannot show how behaviour changes over months, but simulation can. A simulated student is a programme which behaves according to a defined set of rules, with added randomness, to mimic a real student. Since the rules are defined, the degree to which a system can recognise them can be analysed precisely. Artificial data generators have been constructed to evaluate context-aware recommendation systems (Rodríguez-Hernández et al., 2017). Simulated time has also been used to evaluate end-user automation (Savidis et al., 2021). Although simulated students are based upon behavioural assumptions, findings are presented as indicative rather than definitive, as a real student environment cannot be replicated.
+[2.12-b]
+TEXT: Real data is used to evaluate aspects of a system which cannot be analysed using simulation. StudentLife monitored the behaviour of 48 Dartmouth students throughout a 10 week term. Phone sensors recorded activity, conversation, sleep, location and application use (Wang et al., 2014). The data is anonymised and publicly available, which allows real student behaviour to be analysed.
+
+[2.12.1-a] (heading "2.12.1 Simulated Students and Evaluation Measures")
+TEXT: A simulated student is a programme that produces a stream of events from a known set of rules, with random noise added. Because the rules are known, the share recovered by a learner can be counted exactly.
+[2.12.1-b]
+TEXT: The simulator holds the true rules. On each simulated day it performs each rule with a probability of one minus the noise level η, and it adds random extra actions. A learner sees only the events and tries to recover the rules. A scorer then compares the recovered rules with the true ones.
+[2.12.1-c]
+TEXT: Precision, recall and F1 score the comparison. A true positive (TP) is a true rule that was recovered. A false positive (FP) is a recovered rule that is not true. A false negative (FN) is a true rule that was missed. They are given by Equations 2.13 to 2.15.
+
+--- 2.13 Privacy, Consent and Data Security --------------------------
+[2.13-a] (last sentence, "These principles have been adhered to in the system.", moved to Section 3.2.2)
+TEXT: Personal behaviour data is private. Despite the introduction of the European Union's General Data Protection Regulation, mobile phone applications continue extensively to monitor users (Kollnig et al., 2021). Location data especially requires careful handling. Techniques used to secure this include generalisation of locations and recording only location types rather than exact positions (Jiang et al., 2021). Privacy by design is an approach which embeds privacy within a product from the outset, rather than adding it in afterwards (Andrade et al., 2022). Minimising data capture is the most secure strategy as data which is never captured cannot be compromised. Practically this involves capturing the minimal necessary data and informing people about what is being done with it. Individuals must then be able to determine how it is handled.
+[2.13-b] (the rest of the old paragraph moved to Section 3.2.2)
+TEXT: Within Nigeria, the Nigeria Data Protection Act 2023 governs the handling of personal data. Mahmoud et al. (2025) investigate how this legislation applies to novel technologies.
+
+[2.13.1-a] (heading "2.13.1 Privacy by Design and Row-Level Security")
+TEXT: Privacy by design builds privacy into a system from the start (Andrade et al., 2022). Row-level security is a database rule that lets each user see only the rows that belong to them.
+[2.13.1-b]
+TEXT: A policy is applied to every request. A row is returned to a user u only if it carries that user's identity, as Equation 2.16 states.
+
+--- 2.14 Evaluation and Acceptance -----------------------------------
+[2.14-a] (the last two sentences, about this study's questionnaire, moved to Section 3.6)
+TEXT: Only if accepted will a system be successful. The Technology Acceptance Model proposes that people accept a system if they consider it both valuable and easy to use (Davis, 1989). The Unified Theory of Acceptance and Use of Technology includes further variables relating to social influence and facilitating conditions (Dwivedi et al., 2019). The TAM was successfully used to analyse the uptake of ChatGPT by university students (Zogheib & Zogheib, 2024).
+[2.14-b] (the sentences about when the questionnaires are given moved to Section 3.6)
+TEXT: The System Usability Scale comprises 10 questions and is scored out of 100 (J. R. Lewis, 2018). Being concise, repeatable and widely used, it allows systems to be compared. Everyday executive function can be assessed using the Adult Executive Functioning Inventory (ADEXI), a 14 question questionnaire assessing working memory and inhibition (Holst & Thorell, 2018). Good internal consistency exists, meaning that it is suitable for assessing individuals at the beginning and end of a study. ADEXI does not diagnose any condition.
+
+[2.14.1-a] (heading "2.14.1 TAM and UTAUT")
+TEXT: The Technology Acceptance Model (TAM) explains the use of a system through two beliefs. These are perceived usefulness and perceived ease of use (Davis, 1989). The Unified Theory of Acceptance and Use of Technology (UTAUT) adds social influence and facilitating conditions (Dwivedi et al., 2019).
+[2.14.1-b]
+TEXT: In TAM, the two beliefs shape the intention to use, and the intention leads to actual use. In UTAUT, performance expectancy, effort expectancy and social influence shape the intention, while facilitating conditions and the intention shape use. Both models are structures of linked factors, so no single equation defines them.
+
+[2.14.2-a] (heading "2.14.2 System Usability Scale")
+TEXT: The System Usability Scale (SUS) is a questionnaire of ten items that gives a usability score from 0 to 100 (J. R. Lewis, 2018). It is short, so it is quick to complete.
+[2.14.2-b]
+TEXT: Each item is rated from 1 to 5. Odd items are worded positively and even items negatively. The ratings are converted to a 0 to 4 scale, summed and multiplied by 2.5, as in Equation 2.17. Here x_i is the rating of item i.
+
+[2.14.3-a] (heading "2.14.3 Adult Executive Functioning Inventory")
+TEXT: The Adult Executive Functioning Inventory (ADEXI) is a self-report questionnaire of 14 items on working memory and inhibition in everyday life (Holst & Thorell, 2018). It measures everyday functioning and does not diagnose any condition. A student rates each statement, and the ratings are summed, as in Equation 2.18.
+
+--- 2.15 Agile Development (new section number; was 2.15.2) ------------
+[2.15-a]
+TEXT: Agile development builds software in short cycles. Each cycle ends with a working version that can be tested (Hoda et al., 2018). A cycle consists of planning, building, testing and review. A fault is found early, because each version is tested before the next cycle begins.
+
+--- 2.16 Review of Existing Systems -----------------------------------
+(Exact named systems only. Each system is in Part D in the per-article format. The introduction and the comparison table follow.)
+[2.16-intro]
+TEXT: This section reviews the named systems that are closest to the proposed system. Each one is described in the same way: its authors, the problem it addressed, its aim, its methods, its results and its limitations. The systems fall into four groups. TYDR, RecencyMiner and StudentLife collect or analyse phone behaviour. RoutineMaker and laTAPE automate behaviour from rules or learned routines. AutoDroid, AppAgent and FingerTip 20K are based on language models. SortOut supports students' time management. Table 2.10 compares them with the proposed system.
+[2.16-comparison-intro]
+TEXT: Table 2.10 sets the reviewed systems beside the aspects that the proposed system adds.
+
+--- 2.17 Gap Analysis -------------------------------------------------
+[2.17-a] (only the last sentence changes: "My system addresses this gap as explained later in this report.")
+TEXT: Executive function is integral to students' lives and is readily impaired (Auerbach et al., 2018; del-Valle et al., 2024). Assistance can be provided by both professional personnel and through consistent self-management (Anastopoulos et al., 2021; Gilbert et al., 2020). Current systems merely analyse behaviour (Banovic et al., 2016; Sarker et al., 2019b). One prototype did permit behaviour automation but did not include behaviour management (Antila et al., 2012). Other systems necessitate people to manually design or construct rules (Ariano et al., 2022; Mattioli & Paternò, 2025). No existing system analyses manually executed student tasks and allows individual tasks to attain their own level of automation. Nor is this integrated with a behaviour management system which has been tested for executive function. The proposed system addresses this gap, and Chapter Three describes how.
+
+
+==========================================================================
+PART C. CHAPTER 3 RESEARCH METHODOLOGY (NEW)
+==========================================================================
+Chapter title lines: "CHAPTER THREE" and "RESEARCH METHODOLOGY". Almost all of this text was moved from Chapter 2 and joined up. Where a sentence is new it is joined to the sentence before it.
+
+--- 3.1 Introduction --------------------------------------------------
+[3.1-a]
+TEXT: This chapter describes how each objective in Section 1.3 is met. Sections 3.2 to 3.6 take the objectives in order: data collection, system design, implementation, offline evaluation and evaluation with students. Each section applies the methods reviewed in Chapter Two to the proposed system.
+
+--- 3.2 Objective 1: Collecting Phone Behaviour Data ------------------
+[3.2-intro]
+TEXT: The first objective is to collect phone behaviour data from 15+ students for 6 weeks, with a consent toggle for each data type. This section describes what is recorded, how it is recorded, how consent and privacy are handled and which public dataset is used alongside it.
+
+[3.2.1-heading] 3.2.1 Android Activity Data Collection
+[3.2.1-a] (moved from the old 2.4.1)
+TEXT: Activity data collection is the recording of what a phone does and what its owner does with it. It uses sensors, system logs and system broadcasts. Passive collection happens without the person acting, so it needs consent and clear limits (Section 2.4).
+[3.2.1-b] (moved from the old 2.4 and 2.4.1)
+TEXT: The system records four kinds of data: app opens, charging events, location and changes to Do Not Disturb. Each has its own consent toggle, so a student can allow some and refuse the rest. Calendar entries are read only when the student grants calendar access, and they supply the calendar state attached to each change.
+[3.2.1-c] (moved from the old 2.4 and 2.4.1)
+TEXT: On Android, each source has its own interface. The usage statistics service reports which app was in the foreground and for how long, once the user grants access. It reads neither the screen nor what the user types. A receiver reports charging events. The location service reports position readings. A listener reports changes to Do Not Disturb, once the user has allowed the app to manage it. Whether ringer changes can also be observed is checked early in the build.
+[3.2.1-d] (moved from the old 2.4.1; Figure 3.1 and Equation 3.1 sit at the end)
+TEXT: Figure 3.1 shows the path of the data. Each source passes through its own consent toggle, and only permitted records reach the phone's store. The phone then uploads sessions and named places. Raw location trails stay on the phone. A session is a record of an app, its opening time and its closing time. Its length is given by Equation 3.1.
+[3.2.1-e] (moved from the old 2.4 and 2.4.1)
+TEXT: Each manual change to Do Not Disturb is stored with its time, place and calendar state, and nothing else. A change to Do Not Disturb is chosen because it is a small act with a clear context. The system therefore does not claim that silencing the phone cures distraction. It automates a choice that students already make. These records are the raw material for the routine learner and the task learner described in Section 3.3. Passwords, card details, typing and screen content are never recorded.
+[3.2.1-f] (moved from the old 2.4)
+TEXT: Only sessions and named places are uploaded, and raw location trails stay on the phone. This limits what the database holds, and it matches advice on collecting as little as possible. The data collected adds to the thin base of African student device data (Busso et al., 2025; Kizito et al., 2025). A student can withdraw consent at any time, and withdrawal stops collection at once.
+
+[3.2.2-heading] 3.2.2 Consent, Privacy and Ethics
+[3.2.2-a] (moved from the old 2.13)
+TEXT: Data is gathered for a data type only once the student has switched that type on, and the system indicates when data is being captured. Students can at any time download or remove their data. Passwords, card details, typing and screen information are never captured. Queries relating to concentration and problems can relate to health and are hence also regarded as sensitive data. The Nigeria Data Protection Act 2023 governs this handling (Mahmoud et al., 2025). Ethics approval is obtained before data capture, and all participants are directed to the Student Counselling Unit.
+[3.2.2-b] (moved from the old 2.13.1)
+TEXT: Privacy by design is applied in four layers, as Figure 3.2 shows. Consent toggles decide what is captured. A filter on the phone keeps raw location trails there. The upload carries only sessions and named places. The database then applies the row-level security policy of Equation 2.16 to every request.
+[3.2.2-c] (moved from the old 2.13.1)
+TEXT: Every student's data is therefore isolated from every other student's. Students can export or delete all of their data, and withdrawal of consent stops collection at once.
+
+[3.2.3-heading] 3.2.3 Public Dataset
+[3.2.3-a] (moved from the old 2.12)
+TEXT: A public dataset of student phone data is obtained for offline evaluation. StudentLife is used for this purpose (Wang et al., 2014; Section 2.12). It holds location, activity and application use, so place finding and arrival prediction can be tested on real student routines. It does not record Do Not Disturb settings, so task discovery cannot be evaluated with it and is evaluated with the simulator and the live study instead. The data is used only in accordance with its terms of use, no individual can be recognised, and only those parts of the system that the data can test are run on it.
+
+--- 3.3 Objective 2: System Design -------------------------------------
+[3.3-intro]
+TEXT: The second objective is to design the behaviour pattern analyser, behaviour analyser, automation policy, day scheduler and automation rules. The design is documented with Unified Modelling Language (UML) diagrams and detailed algorithms with fixed thresholds, which are called static criteria in Chapter One. The behaviour pattern analyser is called the routine learner in this chapter (Section 3.3.2), and the behaviour analyser is called the task learner (Section 3.3.3). The day scheduler is described in Section 3.3.4, the automation policy in Section 3.3.5 and the automation rules in Section 3.3.6, where the rule engine runs them. Section 3.3.7 shows how the parts fit together.
+
+[3.3.1-heading] 3.3.1 Places and Arrival
+[3.3.1-a] (moved from the old 2.5)
+TEXT: The system analyses the location data, finds clusters with DBSCAN (Section 2.5.1) and labels a small set of places. Students decide what each place is called and the system makes no assumptions. A student may have different named places for where they study, and each named place can have its own tasks.
+[3.3.1-b] (moved from the old 2.5 and 2.5.1)
+TEXT: As an example, suppose a student's phone records 40 readings in the library over two hours, and six more along the path from the hostel. With ε of 50 metres and minPts of 5, the 40 library readings form one place, and the six scattered readings are ignored as noise. The student names the place once, and a new cluster forms if the student later studies elsewhere. The 50-metre distance and the minimum of five readings are starting values that the pilot study tunes.
+[3.3.1-c] (moved from the old 2.5)
+TEXT: Location from internet addresses was rejected, because it cannot tell one building from another. Named places also hold far less personal information than a continuous record of movement.
+[3.3.1-d] (moved from the old 2.5 and 2.5.2; Equation 3.2 follows)
+TEXT: Arriving at a place is the usual trigger for an action, and it can fire late or wrongly (Section 2.5). The system therefore treats arrival as a judgement with some error. For every arrival it records the delay between the student reaching the place and the action, as in Equation 3.2. It also counts every action that fires when the student is not there, and it reports both counts as results. A false trigger does little harm when the system warns the student first and the student can cancel. These counts show how far a place-based trigger can be trusted on a student's own phone.
+
+[3.3.2-heading] 3.3.2 Routine Learner
+[3.3.2-a] (moved from the old 2.3; Equation 3.3 follows)
+TEXT: A routine is written as a pair of a context and an action, as in Equation 3.3. The context combines the weekday, the hour and the place. A routine exists when the same action follows the same context often enough to be predicted. Each new observation strengthens or weakens the pair, so the learned routine follows the student as the term changes.
+[3.3.2-b] (moved from the old 2.6, 2.6.1 and 2.6.2)
+TEXT: The learner groups records into time slots made of a weekday, an hour and a place and counts how consistently an activity appears in each slot across weeks (Section 2.6.2). A routine needs at least three observations of its weekday slot, support of at least 0.67 and confidence of at least 0.6 (Section 2.6.1). Weaker rules are kept in reserve, and the system does not act on them until they strengthen. The system uses the most specific level that holds, so a Monday routine is never confused with a Friday one. Counting is cheap enough to repeat every night as new records arrive, so it runs on the phone.
+[3.3.2-c] (moved from the old 2.6 and 2.6.3)
+TEXT: Old patterns fade through recency weighting (Section 2.6.3). The system halves the weight of a record after four weeks, so a record from four weeks ago counts half and one from eight weeks ago counts a quarter. The weighted values replace the raw counts in Equations 2.6 to 2.8. The evaluation compares the learner with a static segmentation baseline, which is a fixed three-slot day. It also runs the learner with recency weighting switched off, so the results show whether recency weighting helps. Pattern mining was chosen over deep learning because it suits a few weeks of personal data and gives results that can be explained.
+[3.3.2-d] (moved from the old 2.3 and 2.3.1; Figure 3.3 follows)
+TEXT: Observation takes place in weeks 1 to 3, so each weekday is seen at least three times before a routine is proposed. A pattern seen fewer than three times stays provisional. Every routine is rechecked as new data arrives, and week numbers may shift with term and holiday variations, so a routine may still be in the process of being learnt. Only once a routine is fully learnt does the system make recommendations, and it never enacts a behaviour that belongs to an unlearnt pattern. Figure 3.3 shows how observation, planning and automation follow one another across the six-week study.
+
+[3.3.3-heading] 3.3.3 Task Learner
+[3.3.3-a] (moved from the old 2.7 and 2.7.1; Equation 3.4 follows)
+TEXT: A task is an action that a student takes at a regular time or place. For example, a student switches on Do Not Disturb in a lecture hall on Monday morning. Written as a condition-action rule (Section 2.7.1), the task has the form of Equation 3.4. It is learned from the student's own behaviour instead of being written by the student.
+[3.3.3-b] (moved from the old 2.7 and 2.7.1; Figure 3.4 follows)
+TEXT: The task learner treats each manual change to Do Not Disturb as an event. It attaches the context: the named place, the weekday, a time bucket and the calendar state. Association rules (Section 2.6.1) then find the contexts that reliably go with the action, as Figure 3.4 shows. Suppose a student switches on Do Not Disturb in the library on 8 of 10 weekday mornings. The rule "library, weekday morning, then Do Not Disturb" has confidence 0.8. A rule needs at least three observations, support of at least 0.67 and confidence of at least 0.6, the same thresholds as a routine. A rule that meets them becomes a candidate task at the suggest level. The student does nothing extra, because the system watches what the student already does. The result is a list of tasks that belongs to that student alone.
+[3.3.3-c] (moved from the old 2.7)
+TEXT: Students may rarely change settings by hand, and few rules would then form. To cover that case, a lecture entry in the calendar creates a candidate rule on the first day. Candidate rules are marked as seeded and follow the same levels as learned ones. A student can delete any rule, seeded or learned, at any time. A deleted rule is not proposed again.
+
+[3.3.4-heading] 3.3.4 Day Scheduler
+[3.3.4-a] (moved from the old 2.8 and 2.8.1; Figure 3.5 follows)
+TEXT: The day scheduler is rule-based and has two inputs, as Figure 3.5 shows. Calendar entries are placed first, because they are definite. Learned routines are only likely, so they are ranked by confidence and inserted at their median start time. The result is a timed plan for the day, rebuilt each day from the student's most recent learned routines. Every time in the plan comes from the student's own records, so appointments cannot be made up.
+[3.3.4-b] (moved from the old 2.8 and 2.8.1)
+TEXT: The plan is a draft that the student can read and ignore. A wrong plan therefore costs only a glance. Three reasons prompted the rule-based approach. It needs no training data beyond what has already been learnt, its operation can be justified by reference to the learned routines and the calendar, and it is simple enough to run on a phone in the morning. More complex planners, for instance ones that prioritise activities or reschedule when a student is late, would involve further elements that one student could neither complete nor assess within a year, so they are not investigated here.
+[3.3.4-c] (moved from the old 2.8.1; Equations 3.5 and 3.6 follow)
+TEXT: Each plan is evaluated against what the student actually did. Equation 3.5 is the mean start-time error over n routines, where p_i is the planned start and a_i is the actual start. Equation 3.6 is the share of the actual day that the plan covers. Both measures are reported for each student.
+
+[3.3.5-heading] 3.3.5 Automation Policy
+[3.3.5-a] (moved from the old 2.10 and 2.10.1; Figure 3.6 follows)
+TEXT: The system defines three levels of automation for each task, as Figure 3.6 shows. At suggest, the system displays a rule but does not act. At ask first, it alerts the student to the task and awaits a response. At always, it executes the task automatically, though it still alerts the student by voice and notification and offers a cancel option. This follows the feedback-learning idea of Busetty and Mishra (2021) and the levels of automation described in Section 2.10.
+[3.3.5-b] (moved from the old 2.10 and 2.10.1; Equation 3.7 follows)
+TEXT: All tasks begin at suggest, and the student's responses decide progression. A task moves from suggest to ask first after three observed events. It moves to always when its acceptance estimate is at least 0.85 and it has had at least six answers, as in Equation 3.7. A task that is rejected is never advanced automatically. A cancel or undo drops the task one level and blocks any climb for one week. The student can lower any task at any time.
+[3.3.5-c] (moved from the old 2.10 and 2.10.2)
+TEXT: The acceptance estimate follows Section 2.10.1. For every task, accepted and rejected answers are counted, and the estimate is (accepted + 1) ÷ (answers + 2). A task accepted 6 times in 6 answers scores 7 ÷ 8, or 0.875, so Equation 3.7 raises it to always. A task accepted 5 times in 6 scores 0.75 and stays at ask first. The estimate needs no training, uses the same rule for every task and is recalculated after each answer, so a student can see why a task moved.
+[3.3.5-d] (moved from the old 2.10)
+TEXT: The thresholds are starting values that simulation and the pilot study tune, and they are frozen before the live study. Two simpler policies serve as baselines. One never raises a level, and the other raises it after a fixed number of acceptances, irrespective of rejections. The simulator runs all three policies across several simulated months. For each, it records how many simulated days a task needs to reach each level and how often a task runs wrongly. Comparing them shows whether the probability approach is worth the extra work.
+
+[3.3.6-heading] 3.3.6 Rule Engine and Alerts
+[3.3.6-a] (moved from the old 2.9.1; Figure 3.7 follows)
+TEXT: The rule engine uses official Android interfaces and has no access to other apps. Figure 3.7 shows its five components. The rule store holds each task and its level. The condition evaluator receives context events, such as arrival at a place, the time and the calendar state, and applies the rule of Equation 2.11. The level gate decides what happens when a rule fires. The announcer warns the student by voice and notification. The action executor carries out the action and writes it to the log.
+[3.3.6-b] (moved from the old 2.9 and 2.11)
+TEXT: The system never acts without informing the student. Each action is announced by voice and by notification, the student can stop it, and a full record of every action is kept. Alerts are issued when a task's criteria are fulfilled, for example when a student reaches a place they have learnt, and they are infrequent and targeted. Notifications are shown as well as voice alerts because a student may not be able to view the phone, and a voice alert suits a student walking into a lecture hall with the phone in a bag. This follows the finding that strong automation and human control can be combined (Shneiderman, 2020).
+[3.3.6-c] (moved from the old 2.11 and 2.11.1; Figure 3.8 and Equations 3.8 to 3.10 follow)
+TEXT: Figure 3.8 shows the sequence from a met condition to a logged action. The condition is met, the system announces by voice and notification, the student may cancel, and the action runs if the level allows it. Three measures judge the sequence, and each is reported for each level separately so that the levels can be compared. Equation 3.8 is the latency. Equation 3.9 is the share of triggers that fired when the condition was not true. Equation 3.10 is the share of announced actions that the student cancelled. Together they show whether the alerts helped the student or got in the way.
+
+[3.3.7-heading] 3.3.7 System Architecture
+[3.3.7-a] (moved from the old 2.15.1; Figure 3.9 follows)
+TEXT: Figure 3.9 shows the parts of the system and the data that pass between them, in three groups. On the phone, the collector feeds the routine learner and the task learner. The automation policy sets each task's level. The day scheduler builds the daily plan, and the rule engine and announcer act on the student's behalf. In the backend, Supabase holds the PostgreSQL database, sign-in and row-level security. For offline evaluation, simulated students and the public dataset feed the same learners.
+[3.3.7-b] (moved from the old 2.15.1)
+TEXT: The learners and the day scheduler run on the phone. The backend stores the uploaded sessions and named places and keeps each student's rows apart. The same learners are used in the live study and in the offline tests, so the results are comparable.
+
+--- 3.4 Objective 3: Implementation ----------------------------------
+[3.4-a] (moved from the old 2.15.2)
+TEXT: The third objective is to implement the design as a Kotlin Android application with a Supabase server. Development follows agile cycles (Section 2.15), so each version is tested before the next cycle begins and a fault in a learner or a rule is found early. Development begins with a two-student pilot, which also tunes the starting values for the thresholds.
+
+--- 3.5 Objective 4: Offline Evaluation ------------------------------
+[3.5-a] (moved from the old 2.12.1; Figure 3.10 follows)
+TEXT: The fourth objective is to perform offline evaluation of the behaviour analysers and automation policy. Figure 3.10 shows the loop. The simulator holds the true rules, for example library on weekday mornings then Do Not Disturb. On each simulated day it performs each rule with a probability of one minus the noise level η and adds random extra actions. The learner sees only the events and tries to recover the rules, and the scorer compares the recovered rules with the true ones using Equations 2.13 to 2.15.
+[3.5-b] (moved from the old 2.12 and 2.12.1)
+TEXT: The simulator runs at several noise levels and for several months of simulated days, which a six-week study cannot cover. Findings from simulated students are presented as indicative rather than definitive. The public dataset (Section 3.2.3) tests place finding and arrival prediction on real student routines. The learners and the automation policy are compared with a static segmentation baseline, a never-increase baseline and a static criterion baseline. The routine learner is also run with recency weighting switched off.
+
+--- 3.6 Objective 5: Evaluation with Students ------------------------
+[3.6-a] (moved from the old 2.3.1, 2.8.1 and 2.12.1; Equation 3.11 is in [3.6-b])
+TEXT: The fifth objective is to evaluate the system with students. The live evaluation runs for six weeks with 15+ consenting students, as Figure 3.3 shows. Weeks 1 to 3 are observation and behaviour analysis. In weeks 4 to 6 the day scheduler and automation are switched on and off on randomly selected days, so each student acts as their own control. Precision, recall and F1 (Equations 2.13 to 2.15) are computed against the routines and tasks that students confirm. The day plan measures of Equations 3.5 and 3.6 are reported for each student, and automation acceptance, cancellation and false triggers are reported for each level.
+[3.6-b] (moved from the old 2.14, 2.14.1, 2.14.2 and 2.14.3)
+TEXT: Acceptance is assessed with an end-of-study questionnaire that has one set of questions for each factor of the Technology Acceptance Model and the Unified Theory of Acceptance and Use of Technology: usefulness, ease of use, social influence and facilitating conditions (Section 2.14.1). Students answer once, after the six weeks. Each student completes the System Usability Scale once at the end of the study, and the scores are compared with those reported for other systems (Section 2.14.2). Each student also completes the Adult Executive Functioning Inventory at the start and at the end, and the change is calculated as in Equation 3.11 (Section 2.14.3). Each student therefore acts as their own comparison, because the scores at the start are set against the same student's later scores. Missed appointments are compared in the same way, between automation-on and automation-off days.
+
+
+==========================================================================
+PART D. REVIEW OF EXISTING SYSTEMS (SECTION 2.16): ONE TABLE PER SYSTEM
+==========================================================================
+Each system is a two-column table titled "Table 2.n: Name (Author, year)". Rows: Authors and year; Problem; Aim; Methods; Results; Limitations. Under each table a source line is added: "Source: ..." (see Part E).
+Only facts that I could read in the paper itself, its abstract or its record are used. TYDR, RecencyMiner, StudentLife, RoutineMaker and AppAgent were read from the paper; laTAPE and SortOut from their abstracts; AutoDroid and FingerTip 20K from their arXiv versions. SUGILITE is not included, because I could not open the paper.
+
+--- Table 2.1: TYDR (Beierle et al., 2018) -- read in full (arXiv version) ---
+[D-TYDR-authors] Beierle, Tran, Allemand, Neff, Schlee, Probst, Pryss and Zimmermann (2018).
+[D-TYDR-problem] TEXT: Researchers aim to predict a user's personality from smartphone usage and sensor data. This requires collecting that data while meeting the privacy and ethics requirements of psychological studies.
+[D-TYDR-aim] TEXT: To build an Android app that tracks sensor and usage data and gives standardised personality questionnaires, so that data for predicting personality can be collected.
+[D-TYDR-methods] TEXT: The app records location, weather, ambient light, accelerometer data when steps are detected, activity, steps, unlock and headphone events, battery, Wi-Fi, Bluetooth, call, music, photo and notification metadata, and app usage and traffic. Privacy is built in. There is no login, device identifiers are salted and hashed, and compensation uses a code that is not linked to the sensor data. The authors also assessed the trade-off between data volume, battery use and detail.
+[D-TYDR-results] TEXT: No results are reported. The planned study is described as future work.
+[D-TYDR-limitations] TEXT: The paper reports no evaluation. The app collects data only. It does not manage or automate behaviour.
+
+--- Table 2.2: RecencyMiner (Sarker et al., 2019b) -- abstract and text read from the PDF in papers/ ---
+[D-RM-authors] Sarker, Colman and Han (2019).
+[D-RM-problem] TEXT: Phone usage behaviour differs between individuals and contexts, and it changes over time, so an individual's recent patterns are more likely to be significant than older ones for modelling and predicting their behaviour.
+[D-RM-aim] TEXT: To mine recency-based personalised behavioural rules from an individual's contextual phone data, in order to build a context-aware behaviour prediction model.
+[D-RM-methods] TEXT: RecencyMiner uses association rule learning on individual smartphone logs. It identifies changes in an individual's behaviour and determines an optimal period of recent log data from which to produce updated rules.
+[D-RM-results] TEXT: Tested on real-life contextual smartphone datasets, the recency-based approach predicted individual phone usage behaviour better than existing baseline models, by lowering the error rate in various context-aware test cases.
+[D-RM-limitations] TEXT: The approach predicts phone usage behaviour. It does not schedule a day, automate behaviour or measure any effect on executive function.
+
+--- Table 2.3: StudentLife (Wang et al., 2014) -- read in full (open PDF, saved in papers/) ---
+[D-SL-authors] Wang, Chen, Chen, Li, Harari, Tignor, Zhou, Ben-Zeev and Campbell (2014).
+[D-SL-problem] TEXT: Much of the stress and strain of student life stays hidden. Unless a student contacts a dean or a lecturer, the effect of workload and other pressures on performance is not seen, and lecturers of large classes cannot follow individual students.
+[D-SL-aim] TEXT: To assess the effect of workload on the stress, sleep, activity, mood, sociability, mental well-being and academic performance of students, using continuous sensing on their smartphones.
+[D-SL-methods] TEXT: The StudentLife app ran on Android phones carried by 48 students in one class during a 10 week term at Dartmouth College, after the students gave written consent. It sensed activity, conversation, sleep and location in the background, and asked short ecological momentary assessment questions about stress and mood. Students also completed health surveys at the start and end of the term. The sensed data was related to survey scores and grades. The dataset is publicly available.
+[D-SL-results] TEXT: Sensed conversation, activity, mobility and sleep correlated significantly with depression, stress, flourishing and loneliness scores, and with academic performance. The data also showed a term pattern: students began with high positive affect and conversation, low stress and healthy sleep, and as workload rose, stress increased while activity, sleep, conversation and positive affect fell.
+[D-SL-limitations] TEXT: The study covered one class of 48 students at one college, of whom 38 were male, and the authors say the same trends in another student body are still to be tested. They state that cause and effect are difficult to establish. The system senses and reports only. It does not manage behaviour or automate any action.
+
+--- Table 2.4: RoutineMaker (Antila et al., 2012) -- read in full (PDF you supplied) ---
+[D-RMK-authors] Antila, Polet, Lämsä and Liikka (2012).
+[D-RMK-problem] TEXT: Smartphone use has become routine-like, but the patterns in it are partly hidden from users. The authors present work in progress on detecting these daily smartphone routines and automating them.
+[D-RMK-aim] TEXT: To detect the daily tasks that people carry out on smartphones, to suggest them as routines, and to let users automate them, so that the approach could be evaluated with real users.
+[D-RMK-methods] TEXT: RoutineMaker is an Android prototype with a mobile client and a server. The client logs the applications used, the location and the time. The server finds location clusters and, within each, builds a table of application use in five-minute slots. It normalises the table, applies a threshold of 0.7 and a smoothing filter, and reads off application launch times. The user can accept or modify a suggested pattern and save it as a routine, and the client then launches the applications automatically when the location and time match. A two-week user study with 10 users used start and end questionnaires and open-ended questions.
+[D-RMK-results] TEXT: Users rated routine detection as useful (mean 3.7 out of 5), but rated the application itself as not very useful (mean 2.1), because it could only launch applications at a given place and time. Accuracy was the factor they rated most important (mean 4.3), and accuracy of detection was rated good (mean 3.5). The amount of detected routines was rated worst (mean 2.25). The findings suggest that people would be willing to automate tasks if the approach gives flexibility without information overload.
+[D-RMK-limitations] TEXT: The study was small, with 10 users, and the work was in progress. The authors report false detections because Android leaves applications running in the background, and an algorithm that was too adaptive, so some clusters disappeared after an unusual day. Users wanted more complex automation than launching applications. In relation to this study, users chose which routines to automate. It offered no daily plan, had no student setting and measured no effect on executive function.
+
+--- Table 2.5: laTAPE (Deng et al., 2024) -- abstract read ---
+[D-LAT-authors] Deng, Sun and Shen (2024).
+[D-LAT-problem] TEXT: Trigger-action programming platforms are device-centric, so they have limited flexibility and reusability when the same automation is needed in different locations.
+[D-LAT-aim] TEXT: To support location-aware trigger-action programming.
+[D-LAT-methods] TEXT: Users specify triggers, condition states and actions that involve either a runtime user location or a predefined location. At runtime, the tool selects the environment devices that match the user's location, using the location reported by the smartphone.
+[D-LAT-results] TEXT: A real-world case study showed usability and feasibility. The abstract reports no sample size or figures.
+[D-LAT-limitations] TEXT: The individual formulates the rules, so the set-up effort stays with the user. The abstract states no limitations.
+
+--- Table 2.6: AutoDroid (Wen et al., 2024) -- arXiv preprint of the same work read (abstract, introduction and method) ---
+[D-AD-authors] Wen, Li, Liu, Zhao, Yu, Li, Jiang, Liu, Zhang and Liu (2024).
+[D-AD-problem] TEXT: Mobile task automation scales poorly, because it needs limited language understanding and manual effort from developers or users. The authors name three problems: representing the graphical interface, integrating knowledge and optimising cost.
+[D-AD-aim] TEXT: To enable voice-based, hands-free interaction, through an autonomous agent that completes user-specified tasks on the phone without manual effort.
+[D-AD-methods] TEXT: AutoDroid explores apps to build a graph of interface transitions, synthesises simulated tasks into app memory and injects the relevant memory into prompts. The interface is converted into a simplified HTML form, and elements are pruned and merged to reduce the number of queries to the language model.
+[D-AD-results] TEXT: On 158 manually labelled tasks from 13 open-source apps, action accuracy was 90.9% and task success was 71.3%. This was 36.4% and 39.7% better than GPT-4 baselines. The number of language model queries fell by 51.7%.
+[D-AD-limitations] TEXT: It acts only when told to, from a text instruction, and it relies on apps being available for analysis. It is generic and is not designed around a student's behaviour.
+
+--- Table 2.7: AppAgent (C. Zhang et al., 2025) -- abstract and conclusion read from the PDF in papers/ ---
+[D-AA-authors] C. Zhang, Yang, Liu, Li, Han, Chen, Huang, Fu and Yu (2025).
+[D-AA-problem] TEXT: Language model agents that rely on text alone have limited perception of their environment, and operating phone apps usually needs back-end access to the system.
+[D-AA-aim] TEXT: To introduce a multimodal agent framework that operates smartphone apps without system back-end access.
+[D-AA-methods] TEXT: The agent operates apps through a simplified action space that mimics human actions such as tapping and swiping. It learns to use a new app either by exploring it on its own or by watching human demonstrations, and this builds a knowledge base that it refers to when carrying out tasks.
+[D-AA-results] TEXT: The agent was tested on 50 tasks across 10 apps, including social media, email, maps, shopping and image editing. The authors report that it handled a diverse range of high-level tasks.
+[D-AA-limitations] TEXT: The simplified action space does not support multi-touch or irregular gestures, which the authors say may restrict it in some scenarios. It also waits for a task to be given, and it is generic.
+
+--- Table 2.8: FingerTip 20K (Yang et al., 2026) -- full text read (arXiv version of the same paper, in papers/) ---
+[D-FT-authors] Yang, Li, Zhao, Yan, Ding, Xu and Li (2026).
+[D-FT-problem] TEXT: Current mobile agents rely on explicit instructions. They do not use context such as location, time and user profile, or history, to make proactive suggestions, and they ignore personalised ways of carrying out tasks. The authors link this to a lack of suitable training data and benchmarks that hold user-related information.
+[D-FT-aim] TEXT: To introduce a benchmark with two tracks: proactive task suggestion, in which the agent infers the user's likely current intent from past intents and the current state, and personalised task execution, in which the agent follows the user's action preferences.
+[D-FT-methods] TEXT: The benchmark is built from 20,000 unique human demonstrations of multi-step Android interactions. Over one month, 95 users recorded 21,437 episodes covering 506 apps in their daily phone use. The authors tested generalist language models and agents built for GUI control, and fine-tuned a 7-billion-parameter model on the data.
+[D-FT-results] TEXT: In proactive task suggestion, the best generalist model predicted the user's intent in 12.8% of cases, against 30.3% for 20 human annotators. In personalised task execution, the best result was 38.5% task success, from the GUI-control model UI-TARS-1.5-7B. The action sequences of all models were close to those of other users, so the agents did not follow a particular user's preferences. Fine-tuning on the data improved suggestion success and brought actions closer to user preferences.
+[D-FT-limitations] TEXT: All 95 contributors live in mainland China and mainly use Chinese third-party apps, so habits may differ elsewhere. Only one 7-billion-parameter model was fine-tuned. Stored screenshots could still allow a person to be recognised. It is a benchmark and is not a system for students.
+
+--- Table 2.9: SortOut (Alhasani & Orji, 2025) -- abstract read ---
+[D-SO-authors] Alhasani and Orji (2025).
+[D-SO-problem] TEXT: Most stress apps use emotion-focused coping, but time shortage is a major source of student stress.
+[D-SO-aim] TEXT: To evaluate the effectiveness of a persuasive time management app, SortOut, in improving time management behaviour and reducing stress.
+[D-SO-methods] TEXT: A prior study of 502 students and five structural equation models identified the time management factor that most affects perceived control over time. SortOut was then designed and refined with 69 students. A 4-week field study with 34 students followed, with one-to-one interviews with 11 students.
+[D-SO-results] TEXT: After use, students showed improved time management behaviour, higher academic self-confidence and lower stress than at baseline, and they found the app easy to use.
+[D-SO-limitations] TEXT: It requires manual task input. The abstract states no limitations.
+
+--- Table 2.10: Comparison of current and proposed systems (the old Table 2.2) ---
+Only named systems stay in this table. Rows removed: Behaviour modelling, Behaviour change analysis, Home automation recommender, Smart home feedback learner, ADHD applications, ADHD student behaviour management design (these are studies or categories, not named systems). Row added: AppAgent. Columns: System | Function | Aspect(s) which the proposed system adds | Reference.
+[D-T-TYDR] TYDR | Collect phone behaviour and sensor data for behaviour analysis | No behaviour management or automation | (Beierle et al., 2018)
+[D-T-RM] RecencyMiner | Analyse recent behaviour to forecast phone behaviour | Prediction only | (Sarker et al., 2019b)
+[D-T-SL] StudentLife | Phone behaviour sensing of students throughout a term | Analysis only, no behaviour management or automation | (Wang et al., 2014)
+[D-T-RMK] RoutineMaker | Android behaviour analysis and behaviour automation | Detects routines but only launches apps, and the user chooses which to automate. No behaviour management. No student configuration. Executive function not analysed | (Antila et al., 2012)
+[D-T-LAT] laTAPE | Execute location dependent condition-action rules | Individual formulates rules | (Deng et al., 2024)
+[D-T-SO] SortOut | Persuasive student time management application | Requires manual task input | (Alhasani & Orji, 2025)
+[D-T-AD] AutoDroid | Automatically complete Android tasks in response to text input | Waiting for textual instruction. Generic | (Wen et al., 2024)
+[D-T-AA] AppAgent | Operate phone apps through tapping and swiping, learning by exploration or demonstration | Waiting for textual instruction. Generic | (C. Zhang et al., 2025)
+[D-T-FT] FingerTip 20K | Benchmark proactive, personalised phone agents | Benchmark only. Not student facing | (Yang et al., 2026)
+
+
+==========================================================================
+PART E. FIGURE CAPTIONS, SOURCE LINES AND EQUATIONS (DO NOT HUMANIZE)
+==========================================================================
+Every figure in the report is now in Chapter 3, where the proposed system is described, and each has a source line under its caption (Prof Oni: every figure must have a source). All 10 are redrawn with text of at least 10 pt at print size. Chapter 2 has no figures, because Prof Oni's view is that it reviews existing literature and I should not put diagrams I made there. If a technique needs a diagram in Chapter 2, it will be taken from a named published source and credited, and only if you ask for it.
+
+Chapter 3 figures
+Figure 3.1: Collection of activity data on the phone, with consent and filtering before upload
+  Source: Author's own design.
+Figure 3.2: Data flow with consent, on-device filtering and row-level security
+  Source: Author's own design.
+Figure 3.3: Observation and intervention across the six-week study
+  Source: Author's own design.
+Figure 3.4: Discovering tasks from manual changes and calendar entries
+  Source: Author's own design.
+Figure 3.5: Building the daily plan from calendar entries and learned routines
+  Source: Author's own design.
+Figure 3.6: Levels of automation and the rules for moving between them
+  Source: Author's own design.
+Figure 3.7: Architecture of the condition-action rule engine
+  Source: Author's own design.
+Figure 3.8: Sequence from a met condition to a logged action
+  Source: Author's own design.
+Figure 3.9: Architecture of the proposed system
+  Source: Author's own design.
+Figure 3.10: Offline evaluation with simulated students and a public dataset
+  Source: Author's own design.
+
+Table source lines (Part D): "Source: Beierle et al. (2018)." and so on, one per system table; Table 2.10: "Source: Compiled by the author from the sources in the table."
+
+Equations (each is rebuilt as a centred equation with its number at the right margin, which fixes the Google Docs layout fault)
+Chapter 2
+(2.1) N_ε(p) = { q in D : d(p, q) ≤ ε }
+(2.2) p is a core point if and only if |N_ε(p)| ≥ minPts
+(2.3) d = 2R · arcsin √( sin²(Δφ ÷ 2) + cos φ1 · cos φ2 · sin²(Δλ ÷ 2) )
+(2.4) inside(x_t) if and only if d(x_t, c) ≤ r
+(2.5) Δt = t_detect − t_arrival
+(2.6) support(A → B) = count(A and B) ÷ N
+(2.7) confidence(A → B) = count(A and B) ÷ count(A)
+(2.8) consistency(slot, activity) = weeks with the activity in the slot ÷ weeks the slot was observed
+(2.9) w(a) = 0.5^(a ÷ h), where a is the age of the record in weeks and h is the half-life in weeks
+(2.10) support_w(A → B) = Σ w_i over records containing A and B ÷ Σ w_i over all records
+(2.11) fire(r, t) = c1(t) AND c2(t) AND … AND ck(t)
+(2.12) p = (k + 1) ÷ (k + m + 2) = (k + 1) ÷ (n + 2)
+(2.13) precision = TP ÷ (TP + FP)
+(2.14) recall = TP ÷ (TP + FN)
+(2.15) F1 = 2 · precision · recall ÷ (precision + recall)
+(2.16) visible(row, u) if and only if row.user_id = u
+(2.17) SUS = 2.5 × [ Σ_odd i (x_i − 1) + Σ_even i (5 − x_i) ]
+(2.18) ADEXI total = x1 + x2 + … + x14
+Chapter 3
+(3.1) duration = t_close − t_open
+(3.2) Δt = t_action − t_arrival
+(3.3) r = (s, a), s = (weekday, hour, place)
+(3.4) task: (place, weekday, time bucket, calendar state) → action
+(3.5) error = (1 ÷ n) × ( |p1 − a1| + |p2 − a2| + … + |pn − an| )
+(3.6) coverage = actual day time covered by the plan ÷ total actual day time
+(3.7) ask first → always if and only if p ≥ 0.85 and n ≥ 6
+(3.8) latency = t_action − t_condition
+(3.9) false trigger rate = false triggers ÷ all triggers
+(3.10) cancellation rate = cancelled actions ÷ announced actions
+(3.11) change = total_end − total_start
+
+Table of contents (no text to humanize): it is rebuilt in the format of your screenshot, with dotted leaders and right-aligned page numbers. Chapter lines are bold capitals ("CHAPTER TWO" then "LITERATURE REVIEW"), sections are indented one level and sub-sections two. Page numbers are filled in from a render and need one check in Google Docs.
+
+
+==========================================================================
+PART F. WHAT MOVED OR WAS DELETED (FOR YOUR CHECKING)
+==========================================================================
+Equation and figure numbers in this Part F are the OLD numbers from the Google Doc, not the new ones.
+Deleted outright
+- Chapter 1: the two paragraphs before Table 1.1 (content moved to 1.4); Objective 1; the Objective 2 data-set clause; the long explanations in Objectives 3, 4 and 5.
+- Chapter 2 figures: the eight figures that stayed in Chapter 2 (old Figures 2.1, 2.2, 2.5, 2.6, 2.7, 2.8, 2.16 and 2.18) are removed, with their captions and the sentences that pointed to them. Chapter 2 now has no figures. The ten system figures are in Chapter 3.
+- Chapter 2: the empty sub-heading under 2.3; the repeated "Definition." paragraph in 2.3; the first sentence of the second paragraph of 2.2.1 (a repeat of the definition); every run-in label such as "Definition.", "How it works and components." and "Application to this study."; 2.8 and 2.8.1 as system descriptions; the unnamed rows of Table 2.2.
+Moved from Chapter 2 to Chapter 3
+- 2.3 equation (routine as a pair) and Figure 2.3 (six-week study), weeks 1 to 3 and the three-times rule
+- 2.4 system records, Android interfaces, 2.4.1 (all of it, with Equation 2.2 and Figure 2.4)
+- 2.5 example and system parameters; 2.5.1 and 2.5.2 "Application to this study"; arrival measure
+- 2.6, 2.6.1, 2.6.2 and 2.6.3 thresholds, slots and half-life as used by the system
+- 2.7 and 2.7.1 task discovery, Equation 2.13 and Figure 2.9
+- 2.8 and 2.8.1 planner (with Figure 2.10, Equations 2.14 and 2.15)
+- 2.9 and 2.9.1 rule engine (with Figure 2.11)
+- 2.10, 2.10.1 and 2.10.2 levels, thresholds and baselines (with Figure 2.12 and Equation 2.18)
+- 2.11 and 2.11.1 alert use and measures (with Figure 2.13 and Equations 2.19 to 2.21)
+- 2.12 and 2.12.1 simulator loop, baselines and dataset use (with Figure 2.14)
+- 2.13 and 2.13.1 consent, ethics and data flow (with Figure 2.15)
+- 2.14, 2.14.1, 2.14.2 and 2.14.3 how the questionnaires are used (Equation 2.28)
+- 2.15.1 architecture (with Figure 2.17) and the application part of 2.15.2
+Moved within Chapter 2
+- RoutineMaker, laTAPE, AutoDroid, AppAgent, FingerTip 20K and SortOut moved from the narrative in 2.9 and 2.16 into the per-system tables in 2.16
+- Banovic et al., Koch et al., Monge Roffarello and De Russis, and Zhu et al. moved from 2.16 into 2.3 and 2.2.4, so each reference is still cited
+Points to check
+- Zhu et al. (2026): the old Chapter 2 said "20 Nigerian university students with ADHD", but Chapter 1 says "20 university students with ADHD". I used the Chapter 1 wording because the abstract was not read. Please check the paper.
+- Alhasani and Orji: Semantic Scholar lists the year as 2024. The reference list says 2025 (volume 41, issue 1). Please check the published volume.
+- Heading hierarchy: the old "Levels of automation" heading had no number and the old 2.15 had no parent heading. Both are now numbered (2.10 and 2.15).
+- StudentLife: the paper lists activity, conversation, sleep, location and application use. Earlier text said "phone lock and charge status", which the paper does not support, so Sections 2.12 and 3.2.3 now follow the paper. The paper does not mention Do Not Disturb settings, so the statement that the dataset does not record them rests on that absence. Please check the downloadable dataset itself before the defence.
+- SUGILITE is no longer reviewed, because I could not open the paper. It is also removed from the 2.7 narrative and from Table 2.10.
+- Names of the parts: Chapter 1 (Objectives 2 and 4) says "behaviour pattern analyser", "behaviour analyser", "automation policy", "day scheduler" and "automation rules". The old Chapter 2 and the figures said "routine learner", "task learner", "autonomy policy", "planner" and "notifier". Chapter 3 now uses the Chapter 1 names for the automation policy, day scheduler and announcer, and says once, in Section 3.3, that the behaviour pattern analyser is the routine learner and the behaviour analyser is the task learner. That pairing is my reading of the two terms and is kept unless Prof Oni corrects it. The figures were redrawn to match.
+- Day plan: the old text said routines are inserted "at their interquartile point", but the project definition says the median start time. Chapter 3 now says median start time, as in the project definition.
+- Calendar: calendar entries are used in the task learner and the day scheduler but are not one of the four data types with a consent toggle. Section 3.2.1 now says calendar entries are read only when the student grants calendar access. Please check this against the app.
+- Reference list: Li, Azaria and Myers (2017) (SUGILITE) is no longer reviewed in 2.16, but Chapter 1 still cites it in 1.1 and 1.2, so it stays in the reference list (corrected 2026-12-03; an earlier version of this note said it was deleted). Góis Mateus and Martinez (2019), on Kotlin Android applications, is in the reference list but is cited nowhere in the report, and was already uncited in the Google Doc. I have not read it, so I have not added a citation, and it is deleted from the reference list when the document is built.
+- FingerTip 20K: the old Section 2.9 said the best model reached "automation success" of 12.8% against 30.3% for humans. The paper gives these as success at predicting the user's intended task (the proactive suggestion track), by the best generalist model and by 20 human annotators. Section 2.9 now says this. The reference list already gives the ICLR 2026 paper, and I read the arXiv version of the same work.
+- Symbols: the noise level of the simulator was written ε, the same letter as the DBSCAN radius. It is now η in Sections 2.12.1 and 3.5 and in Figure 3.10. ε is used only for the DBSCAN radius.
+- Terms: "consent toggle" is used everywhere (Chapter 1 says "consent toggle"; Chapter 3 had "consent switch"). Figures 3.1 and 3.2 were redrawn to match.

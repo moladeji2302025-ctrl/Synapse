@@ -1,0 +1,97 @@
+The task learner treats each manual change to Do Not Disturb as an event. Contextual information for the event includes the named place, the day of the week, a time bucket and the current calendar state. Association rules (Section 2.6.1) are then used to identify the contexts which reliably go with the action, as shown in Figure 3.4. If a student consistently turns on Do Not Disturb in the library on 8 out of 10 weekday mornings, there will be a rule from "library, weekday morning" to "Do Not Disturb", with a confidence of 0.8. Like a routine, a rule needs at least 3 observations, a support of at least 0.67 and a confidence of at least 0.6. When these conditions are satisfied, a candidate task is created at the suggest level. As the system monitors what the student already does, the student takes no additional actions. Consequently, a list of tasks which belongs to that student alone is produced.
+
+Students may infrequently change settings by hand, and in these instances few rules are likely to form. To cater for this, a lecture entry in the calendar creates a candidate rule on the first day. Candidate rules are marked as seeded and operate at the same levels as learned rules. A student can delete any rule, seeded or learned, at any time. Once deleted, a rule is not proposed again.
+
+The day scheduler is also rule driven and has two inputs, as Figure 3.5 shows. Calendar entries are placed first, as they are fixed. Learned routines are merely probable and so are ranked in line with their confidence and inserted at their median start time. A timed plan for the day is thus created. It is rebuilt each day using that student's most up-to-date learned routines. As all times within it derive from the student's own records, fictitious appointments cannot be included.
+
+A student may read the plan or ignore it, as it is only a draft. An inaccurate plan is therefore only superficially problematic. Three reasons prompted the rule-based approach. Firstly, it does not require any additional training data beyond that already learned. Secondly, its functioning can be explained by referring to the learned routines and the calendar. Thirdly, it is simple enough to operate on a phone in the morning. More sophisticated planners, such as those which can prioritise activities or reschedule for lateness, would incorporate further functionality which one student could neither develop nor assess within a year. Therefore, these are not investigated here.
+
+Each plan is evaluated against what the student actually did. Equation 3.5 is the mean start-time error over n routines, where p_i is the planned start and a_i is the actual start. Equation 3.6 is the share of the actual day that the plan covers. Both are reported for each student.
+
+The system defines three automation levels for each task (Figure 3.6). At suggest, a rule is shown but no action is taken. At ask first, the student is alerted to the task and must respond. At always, the task is executed automatically. However, the student is still alerted by voice and notification and can cancel. This follows the feedback-learning idea of Busetty and Mishra (2021) and the levels of automation described in Section 2.10.
+
+All tasks begin at suggest, and progression between levels is determined by the student's responses. After 3 observed events, a task moves from suggest to ask first. It moves to always when its acceptance estimate is at least 0.85 and it has had at least 6 answers (Equation 3.7). A task which is rejected is never advanced automatically. A cancel or undo drops a task by one level and prevents it from climbing for one week. The student can lower any task at any time.
+
+The acceptance estimate is calculated as explained in Section 2.10.1. For each task, accepted and rejected answers are counted. The estimate is then (accepted + 1) ÷ (answers + 2). If a task is accepted 6 times in 6 answers its estimate is 7 ÷ 8, or 0.875, and so Equation 3.7 raises it to always. Where a task is accepted 5 times in 6 answers, its estimate is 0.75 and it remains at ask first. As no training is required, the calculation is identical for all tasks, and it is updated after each answer. Students can therefore understand the reason for any change of level.
+
+The thresholds are starting values which are adjusted through simulation and the pilot study, and they are fixed ahead of the live study. Two simpler policies serve as baselines. One never raises a task's level, and the other raises it after a specified number of acceptances only, disregarding rejections. The simulator runs all three policies over several simulated months. For each policy, it records how many simulated days a task needs to reach each level and how often a task runs wrongly. Comparing them indicates whether the probabilistic approach is worth the added complexity.
+
+The rule engine uses official Android interfaces and has no access to other apps. Figure 3.7 shows its five components. The rule store holds each task and its level. The condition evaluator receives context events, such as arrival at a place, the time and the calendar state, and then applies the rule of Equation 2.11. The level gate determines what happens when a rule fires. The announcer notifies the student by voice and notification. Finally, the action executor carries out the action and writes it to the log.
+
+The system never acts without informing the student. Each action is announced by voice and by notification, the student can stop it, and a full record of every action is kept. Notifications are given when a task's conditions are met, for example when a student reaches a place they have learnt. They are infrequent and targeted. Notifications are given as well as voice alerts as students may not be able to view their phones, and a voice alert suits a student entering a lecture hall with their phone in a bag. This follows the finding that strong automation and human control can be combined (Shneiderman, 2020).
+
+Figure 3.8 shows the sequence from a met condition to a logged action. First, a condition is met. Next, the student is notified by voice and notification and can cancel. If the task's level permits, the action is then executed. Three measures are used to assess this sequence, and each is reported separately for each level so that the levels can be compared. Equation 3.8 is the latency. Equation 3.9 is the share of triggers which fired when the condition was not true. Lastly, Equation 3.10 is the share of announced actions which the student cancelled. Together they show whether the alerts helped the student or got in the way.
+
+Figure 3.9 shows the parts of the system and the data which flow between them, in three groups. On the phone, the collector supplies data to both the routine learner and the task learner. The automation policy assigns a level to each task. The day scheduler then builds the daily plan. Finally, the rule engine and announcer act on behalf of the student. In the backend, Supabase contains a PostgreSQL database together with sign-in and row-level security. For offline evaluation, simulated students and the public dataset both feed the same learners.
+
+The learners and the day scheduler run on the phone. The backend stores the uploaded sessions and named places and keeps each student's rows separate. As the same learners are used in both the live study and the offline tests, the results can be compared.
+
+The third objective is to implement the design as a Kotlin Android application with a Supabase server. Development follows short agile cycles (Section 2.15), so each version is tested before the next cycle begins and a fault in a learner or a rule can be identified promptly. Development begins with a two-student pilot, which also tunes the starting values for the thresholds.
+
+The fourth objective is to perform offline evaluation of the behaviour analysers and automation policy. Figure 3.10 illustrates the loop. The simulator holds the true rules, for example that on weekday mornings a student turns on Do Not Disturb in the library. On each simulated day, the simulator applies each rule with a probability of one minus the noise level η and randomly introduces additional actions. The learner sees only the events and tries to recover the rules. The scorer then compares the recovered rules with the true rules using Equations 2.13 to 2.15.
+
+The simulator operates at several noise levels and for several months of simulated days, which a six-week study cannot cover. Findings from simulated students are presented as indicative rather than definitive. Further, the public dataset (Section 3.2.3) is used to test place finding and arrival prediction on real student routines. The learners and the automation policy are compared with three baselines: a static segmentation baseline, a never-increase baseline and a static criterion baseline. Additionally, the routine learner is run both with and without recency weighting.
+
+The fifth objective is to evaluate the system with students. The live evaluation runs for six weeks with 15+ consenting students (Figure 3.3). Weeks 1 to 3 are used for observation and behaviour analysis. In weeks 4 to 6, the day scheduler and automation are switched on and off on randomly selected days, so each student acts as their own control. Precision, recall and F1 values (Equations 2.13 to 2.15) are calculated in relation to the routines and tasks which students confirm. The day plan measures of Equations 3.5 and 3.6 are reported for each student. Automation acceptance, cancellation (the reversal of Chapter One) and false triggers (the false automation of Chapter One) are reported for each level.
+
+Acceptance is assessed with an end-of-study questionnaire. For each factor of the Technology Acceptance Model and the Unified Theory of Acceptance and Use of Technology (usefulness, ease of use, social influence and facilitating conditions; see Section 2.14.1), there is a group of questions. Students complete this questionnaire once, after the six weeks. Students also complete the System Usability Scale once at the end of the study, and these scores are compared with those of other systems (Section 2.14.2). Further, students complete the Adult Executive Functioning Inventory both at the start and at the end of the study, and the change is calculated using Equation 3.11 (Section 2.14.3). Again, students act as their own comparison, as the scores at the start are set against the same student's later scores. Similarly, missed appointments are compared between automation-on and automation-off days.
+
+Researchers aim to infer a person's personality from their smartphone behaviour and sensor data. This requires collecting that data while meeting the privacy and ethical requirements of psychological research.
+
+To create an Android app that tracks a person's sensor and usage data and provides standardised personality questionnaires, so that data for predicting personality can be collected.
+
+The app records location, weather, ambient light, accelerometer data when steps are detected, activity, steps, unlock and headphone events, battery, Wi-Fi, Bluetooth, call, music, photo and notification metadata, and app usage and traffic. Privacy is embedded within the app. No login is required, device identifiers are salted and hashed, and compensation uses a code which is not linked to the sensor data. The authors also assessed the balance between data volume, battery use and detail.
+
+No results are presented. The planned study is described as future work.
+
+The paper reports no evaluation. The app is purely data gathering orientated and does not manage or automate behaviour.
+
+Phone usage behaviour differs between individuals and contexts, and it changes over time. An individual's recent patterns are therefore more likely to be significant than older ones for modelling and predicting their behaviour.
+
+To mine recency-based personal behavioural rules from an individual's contextual phone data, in order to build a context-aware behaviour prediction model.
+
+RecencyMiner uses association rule learning on individual smartphone logs. It identifies changes in an individual's behaviour and determines an optimal period of recent log data from which to generate updated rules.
+
+When tested on real-life contextual smartphone datasets, the recency-based approach predicted individual phone usage behaviour better than existing baseline models. It lowered the error rate in a variety of context-aware test cases.
+
+The approach predicts phone usage behaviour. It does not schedule a day, automate behaviour or measure any effect on executive function.
+
+Much of the stress and strain of student life stays hidden. Unless students consult deans or lecturers, it is not apparent how their performance is influenced by their workload and other pressures. Likewise, lecturers of large classes cannot follow individual students.
+
+To assess the effect of workload on students' stress, sleep, activity, mood, sociability, mental well-being and academic performance, using continuous sensing on their smartphones.
+
+The StudentLife app was run on Android phones carried by 48 students in one class during a 10 week term at Dartmouth College, after the students gave written consent. It sensed activity, conversation, sleep and location in the background, and also asked brief ecological momentary assessment questions about stress and mood. Students also completed health surveys at the start and end of the term. The sensed data was analysed in conjunction with survey scores and grades. The dataset is publicly available.
+
+Sensed conversation, activity, mobility and sleep correlated significantly with depression, stress, flourishing and loneliness scores, and with academic performance. The data also showed a term pattern. Students began with high positive affect and conversation, low stress and healthy sleep. As workload rose, stress increased while activity, sleep, conversation and positive affect fell.
+
+The study covered just one class of 48 students at one college, of whom 38 were male, and the authors say it remains to be tested whether the same trends occur in another student body. They also state that cause and effect are difficult to establish. The system senses and reports only. It does not manage behaviour or automate any action.
+
+Smartphone use has become routine-like, but the patterns in it are partly hidden from users. The authors present work in progress on detecting and automating these daily smartphone routines.
+
+To detect the daily tasks that people carry out on smartphones, to suggest them as routines, and to let users automate them, so that the approach could be evaluated with real users.
+
+RoutineMaker is an Android prototype with a mobile client and a server. The client logs the applications used, the location and the time. The server finds location clusters and, within each, builds a table of application use in five-minute slots. It normalises the table, applies a threshold of 0.7 and a smoothing filter, and reads off application launch times. The user can accept or modify a suggested pattern and save it as a routine, and the client then launches the applications automatically when the location and time match. A two-week user study with 10 users used start and end questionnaires and open-ended questions.
+
+Users rated routine detection as useful (mean 3.7 out of 5), but rated the application itself as not very useful (mean 2.1), because it could only launch applications at a given place and time. Accuracy was the factor they rated most important (mean 4.3), and accuracy of detection was rated good (mean 3.5). The amount of detected routines was rated worst (mean 2.25). The findings suggest that people would be willing to automate tasks if the approach gives flexibility without information overload.
+
+The study was small, with 10 users, and the work was in progress. The authors report false detections because Android leaves applications running in the background, and an algorithm which was too adaptive, so some clusters disappeared after an unusual day. Users wanted more complex automation than launching applications. In relation to this study, users chose which routines to automate. It offered no daily plan, had no student setting and measured no effect on executive function.
+
+Trigger-action programming platforms are device-centric, so they have limited flexibility and reusability when the same automation is needed in different locations.
+
+To support location-aware trigger-action programming.
+
+Users specify triggers, condition states and actions which involve either a runtime user location or a predefined location. At runtime, the tool selects the environment devices which match the user's location, using the location reported by the smartphone.
+
+A real-world case study showed usability and feasibility. The abstract reports no sample size or figures.
+
+The individual formulates the rules, so the set-up effort stays with the user. The abstract states no limitations.
+
+Mobile task automation scales poorly, because it needs limited language understanding and manual effort from developers or users. The authors name three problems: representing the graphical interface, integrating knowledge and optimising cost.
+
+To enable voice-based, hands-free interaction, through an autonomous agent which completes user-specified tasks on the phone without manual effort.
+
+AutoDroid explores apps to build a graph of interface transitions, synthesises simulated tasks into app memory and injects the relevant memory into prompts. The interface is converted into a simplified HTML form, and elements are pruned and merged to reduce the number of queries to the language model.
+
+On 158 manually labelled tasks from 13 open-source apps, action accuracy was 90.9% and task success was 71.3%. This was 36.4% and 39.7% better than GPT-4 baselines. The number of language model queries fell by 51.7%.
+
+It acts only when told to, from a text instruction, and it relies on apps being available for analysis. It is generic and is not designed around a student's behaviour.

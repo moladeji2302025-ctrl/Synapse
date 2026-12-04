@@ -57,7 +57,11 @@ later one is what stands below.
   leaves out, and why it is feasible. Keep it modest: better for the panel to ask for more scope
   than to ask what the scope is.
 
+<<<<<<< HEAD
 ### Aim, objectives and scope (version 3, 2026-11-26; full definition in `../fyp/FYP_PROJECT_DEFINITION.md`)
+=======
+### Aim, objectives and scope (version 4, 2026-11-27; full definition in `../fyp/FYP_PROJECT_DEFINITION.md`)
+>>>>>>> 833261eb6105425f757759bb5c6d342b02a1ad0b
 **Title (13 words):** Design and Implementation of an Android Routine-Aware Task Automation System for University Students
 
 **Aim:** to design and implement an Android routine-aware task automation system for university students.
@@ -65,12 +69,22 @@ later one is what stands below.
 | # | Objective | Method | Result |
 | --- | --- | --- | --- |
 | 1 | To identify the system's requirements through a literature review and a survey of at least 30 students | Literature review; survey, analysed descriptively | Prioritised requirements list |
+<<<<<<< HEAD
 | 2 | To collect app-usage, charging and location data from at least 15 consenting students for six weeks, using an Android collector with a consent switch for each data type | Android usage statistics; location; consent screen | Consented event dataset |
 | 3 | To design a routine learner, a daily-plan generator and a confirm-first automation rule engine, using UML diagrams and written algorithm specifications with fixed thresholds | UML; algorithm specifications | Design documents |
 | 4 | To implement the design as an Android application in Kotlin with a Supabase backend, in short agile cycles | Kotlin; Supabase; agile | Working Android system |
 | 5 | To evaluate the system, using precision, recall and F1 against participant-confirmed routines, plan accuracy, automation acceptance and false triggers, SUS, and ADEXI and missed commitments before and after | Fixed-slot baseline; randomised automation-on and automation-off days | Evaluation scores |
 
 **Scope.** In: Android only; routines per weekday, hour and place; one automation type (Do Not Disturb on arrival at a learned place, announced by voice and notification, at levels ask-first and always); a daily plan from learned routines and calendar entries; export and delete; consent per data type. Out: Windows, web, screen automation, scheduled messages and calls, document extraction, cross-device triggers, IP location, iOS, diagnosis or screening. Never recorded: passwords, card numbers, typing, clipboard, screen content. The larger product this was cut from is kept in `../synapse-product/` and is never named in submitted documents.
+=======
+| 2 | To collect app-usage, charging, location and Do Not Disturb change data from at least 15 consenting students for six weeks, using an Android collector with a consent switch for each data type, and to obtain a public dataset of student phone data for offline tests | Android usage statistics; location; Do Not Disturb change receiver; consent screen; StudentLife | Consented event dataset and a public dataset |
+| 3 | To design a routine learner, a task learner that discovers a student's tasks from their manual actions, an autonomy policy that sets each task to suggest, ask first or always, a daily-plan generator and a rule engine, using UML diagrams and written algorithm specifications with fixed thresholds | UML; algorithm specifications | Design documents |
+| 4 | To implement the design as an Android application in Kotlin with a Supabase backend, in short agile cycles | Kotlin; Supabase; agile | Working Android system |
+| 5 | To evaluate the learners and the autonomy policy offline, using simulated students with known rules and the public dataset, against a fixed-slot baseline, a never-raise baseline and a fixed-threshold baseline | Simulation; StudentLife | Offline results |
+| 6 | To evaluate the system with students, using precision, recall and F1 against participant-confirmed routines and tasks, plan accuracy, automation acceptance, cancellation and false triggers, SUS, and ADEXI and missed commitments before and after | Randomised automation-on and automation-off days | Evaluation scores |
+
+**Scope.** In: Android only; routines per weekday, hour and place; tasks learned from the student's own Do Not Disturb changes (ringer changes if observable) plus calendar-seeded candidates, each with a level of suggest, ask first or always, announced by voice and notification before it acts; a daily plan from learned routines and calendar entries; export and delete; consent per data type. Out: Windows, web, screen automation, app launch, brightness, scheduled messages and calls, document extraction, cross-device triggers, IP location, iOS, diagnosis or screening. Never recorded: passwords, card numbers, typing, clipboard, screen content. The larger product this was cut from is kept in `../synapse-product/` and is never named in submitted documents.
+>>>>>>> 833261eb6105425f757759bb5c6d342b02a1ad0b
 
 ## Chapter 2 — Literature review
 - **Breaks the project idea into its most basic components and studies each one**, then reviews
