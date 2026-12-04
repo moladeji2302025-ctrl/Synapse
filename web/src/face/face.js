@@ -1,8 +1,9 @@
-// Synapse face: a glowing orb with eyes whose mood follows what the system is doing.
+// Synapse face: a quiet line drawing whose mood follows what the system is doing.
 //
-// The orb is drawn by a WebGL fragment shader; the eyes are drawn on a 2D canvas
-// layered on top. No framework dependency: the web app wraps this, and the Android
-// client re-implements the same moods.
+// Everything is drawn with the 2D canvas as outline: a round outline in one colour per mood over
+// a faint wash, a few arcs circling it, two line eyes and a one-line mouth. No fills, no cheeks,
+// no brows. No framework dependency: the web app wraps this, the PC and Android clients run this
+// same file in a web view.
 //
 //   const face = createFace(element, { mood: 'idle' });  // keepAlives: false stops random flourishes
 //   face.setMood('thinking');
@@ -13,130 +14,37 @@
 // Motion follows the principles of animation:
 //   slow in and slow out   values move on springs: they start gently, settle gently
 //   follow-through         shapes and size overshoot a little before they settle,
-//                          and the eyes trail the body like a looser part of it
+//                          and the features trail the outline like a looser part of it
 //   arcs                   the gaze moves faster across than up and down, so it curves
-//   squash and stretch     the orb deforms with its area kept, anchored at its base
+//   squash and stretch     the outline deforms with its area kept, anchored at its base
 //   anticipation           every mood change opens with a small gathering move, and
 //                          keep-alives crouch before jumping or wind back before spinning
 //   pose to pose           keep-alives are keyed poses joined by a smooth curve
-//   secondary action       breathing, blinks on big glances, the swirl and ring
+//   secondary action       breathing, blinks on big glances, the circling arcs
 //   timing                 each mood has its own tempo (sleepy is slow, happy is snappy)
 //   staging                one action at a time: flourishes wait for a mood to settle
 
 import { MOODS, KEEP_ALIVES, DEFAULT_MOOD } from './moods.js';
 
 const TAU = Math.PI * 2;
-const ORB_RADIUS = 0.58; // in shader units: 1 = half the shorter side of the canvas
-
-const VERT = `
-attribute vec2 p;
-void main() { gl_Position = vec4(p, 0.0, 1.0); }
-`;
-
-const FRAG = `
-precision highp float;
-uniform vec2 u_res;
-uniform float u_time, u_phase, u_scale, u_hue, u_sat, u_ring, u_glow, u_core;
-uniform float u_wobble, u_fill, u_comet, u_cometAngle, u_level, u_dim, u_sparkle, u_spread;
-uniform vec2 u_center, u_stretch;
-
-const float TAU = 6.2831853;
-
-vec3 hsv(float h, float s, float v) {
-  vec3 p = abs(fract(vec3(h) + vec3(1.0, 2.0 / 3.0, 1.0 / 3.0)) * 6.0 - 3.0);
-  return v * mix(vec3(1.0), clamp(p - 1.0, 0.0, 1.0), s);
-}
-float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-float noise(vec2 p) {
-  vec2 i = floor(p), f = fract(p);
-  vec2 u = f * f * (3.0 - 2.0 * f);
-  return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x),
-             mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x), u.y);
-}
-float fbm(vec2 p) {
-  float v = 0.0, a = 0.5;
-  for (int i = 0; i < 4; i++) { v += a * noise(p); p *= 2.03; a *= 0.5; }
-  return v;
-}
-
-void main() {
-  // Orb space: centred on the body, with squash and stretch undone.
-  vec2 uv = ((gl_FragCoord.xy - 0.5 * u_res) / min(u_res.x, u_res.y) * 2.0 - u_center) / u_stretch;
-  float R = ${ORB_RADIUS.toFixed(2)} * u_scale;
-  float r = length(uv);
-  float a = atan(uv.y, uv.x);
-  vec2 dir = vec2(cos(a), sin(a));
-
-  // A soft, living silhouette: the edge breathes with noise sampled around the circle.
-  float edge = R * (1.0 + (noise(dir * 1.6 + u_time * 0.6) - 0.5) * u_wobble * 0.14);
-  float dn = (r - edge) / R;                       // < 0 inside, > 0 outside
-  float inside = smoothstep(0.012, -0.012, dn);
-
-  // Ring colours rotate with the phase. Spread 1 runs the whole rainbow around the
-  // circle; spread 0 keeps to the mood's own hue, varying only in brightness.
-  float h = u_hue + a / TAU + u_phase;
-  float wave = sin(a + u_phase * TAU);
-  vec3 rimA = mix(hsv(fract(u_hue + 0.05 * wave), u_sat, 0.8 + 0.2 * wave),
-                  hsv(fract(h), u_sat, 1.0), u_spread);
-  vec3 rimB = mix(hsv(fract(u_hue + 0.08 - 0.05 * wave + 0.03 * sin(u_time * 0.7)), u_sat * 0.85, 0.9),
-                  hsv(fract(h + 0.3 + 0.08 * sin(u_time * 0.7)), u_sat, 1.0), u_spread);
-  vec3 rim = mix(rimA, rimB, 0.4);
-
-  // Glassy core with a slow swirl.
-  vec2 q = uv / R;
-  float sa = a + (1.0 - r / R) * 1.8 + u_phase * 1.3;
-  float swirl = fbm(vec2(cos(sa), sin(sa)) * (r / R) * 2.2 + vec2(u_time * 0.07, -u_time * 0.05));
-  vec3 core = mix(vec3(0.01, 0.06, 0.07), vec3(0.04, 0.30, 0.27), smoothstep(0.25, 0.85, swirl));
-  core *= 0.7 + 0.4 * (0.5 - 0.5 * q.y);
-  core += rim * smoothstep(-0.5, 0.0, dn) * 0.22;
-  // Fill: the core glows with the mood's own hue (happy, greeting) — a glow, not a rainbow.
-  float blob = fbm(q * 0.9 + vec2(u_phase * 0.6, -u_time * 0.04));
-  vec3 fillCol = hsv(fract(u_hue + 0.12 * (blob - 0.5) + 0.05 * q.x), 0.5 * u_sat, 1.0);
-  core = mix(core, fillCol * (0.6 + 0.4 * smoothstep(1.0, 0.2, r / R)), u_fill);
-  core *= u_core;
-
-  // Bright band just inside the edge, and a halo outside it.
-  float band = exp(-pow((dn + 0.08) / (0.09 + 0.05 * u_ring), 2.0));
-  float halo = exp(-max(dn, 0.0) / (0.08 + 0.14 * u_glow)) * smoothstep(-0.02, 0.02, dn)
-             * smoothstep(0.98, 0.72, r);              // fade out before the canvas edge
-
-  // Comet (syncing): a bright head travelling around the ring with a tail.
-  float behind = mod(u_cometAngle - a, TAU);
-  float comet = exp(-behind * 2.5) * u_comet;
-
-  // Specular highlight, top left.
-  vec2 hp = (q - vec2(-0.36, 0.44)) * vec2(1.0, 1.8);
-  float spec = exp(-dot(hp, hp) * 40.0) * 0.18;
-
-  // Sparkles in the halo (happy).
-  float spark = step(0.985, hash(floor(uv * 90.0) + floor(u_time * 6.0))) * halo * u_sparkle;
-
-  vec3 col = core * inside + spec * inside;
-  col += (rimA * 0.75 + rimB * 0.45) * band * (0.35 + 0.9 * u_ring) * (1.0 + 0.9 * u_level);
-  col += vec3(1.0, 0.95, 0.9) * band * comet * 1.6;
-  col += rim * halo * (0.25 + 0.6 * u_glow + 0.5 * u_level);
-  col += mix(rim, vec3(1.0), 0.5) * spark * 0.9;
-  col *= u_dim;
-  col = 1.0 - exp(-col * 1.25);
-
-  float alpha = clamp(max(inside, max(col.r, max(col.g, col.b))), 0.0, 1.0);
-  gl_FragColor = vec4(col, alpha);
-}
-`;
+const BODY_RADIUS = 0.58; // in canvas units: 1 = half the shorter side of the canvas
+const FEATURE = 1.5;      // the eyes and mouth are this much larger than their radius fractions
+const MOUTH = 0.8;        // and the mouth is kept a little smaller than the eyes suggest
+const POSE = 0.75;        // keep-alive moves (hops, squashes) are played at this share, to stay calm
 
 const COLOUR_KEYS = ['hue', 'spread', 'sat', 'ring', 'glow', 'core', 'wobble', 'speed', 'fill', 'comet', 'dim'];
-const EYE_KEYS = ['w', 'h', 'gap', 'y', 'smile', 'tiltL', 'tiltR', 'sizeL', 'sizeR'];
+const EYE_KEYS = ['w', 'h', 'gap', 'y', 'smile', 'tiltL', 'tiltR', 'sizeL', 'sizeR', 'mCurve', 'mOpen', 'mW', 'mY'];
 
 // Spring tuning: k is stiffness (how fast), z is damping (1 = no overshoot, lower
 // overshoots more before settling).
 const SPRING = {
   colour: { k: 22, z: 1 },      // colour and light: slow in, slow out, no overshoot
-  size:   { k: 140, z: 0.45 },  // the orb's size pops a little past its target
-  eyes:   { k: 170, z: 0.55 },  // eye shapes overshoot and settle
+  size:   { k: 140, z: 0.45 },  // the body's size pops a little past its target
+  eyes:   { k: 170, z: 0.55 },  // feature shapes overshoot and settle
   tilt:   { k: 90, z: 0.5 },
   lookX:  { k: 130, z: 0.7 },   // across faster than up/down, so the gaze travels on an arc
   lookY:  { k: 70, z: 0.7 },
-  lag:    { k: 110, z: 0.3 },   // eyes trail the body and wobble back into place
+  lag:    { k: 110, z: 0.3 },   // features trail the body and wobble back into place
 };
 
 export function createFace(container, options = {}) {
@@ -145,10 +53,8 @@ export function createFace(container, options = {}) {
   const motion = reduceMotion ? 0.3 : 1;
 
   container.style.position ||= 'relative';
-  const orbCanvas = layer(container);
-  const eyeCanvas = layer(container);
-  const ctx = eyeCanvas.getContext('2d');
-  const orb = createOrbRenderer(orbCanvas);
+  const canvas = layer(container);
+  const ctx = canvas.getContext('2d');
 
   let mood = MOODS[options.mood] ? options.mood : DEFAULT_MOOD;
   let holdTimer = null;
@@ -306,7 +212,7 @@ export function createFace(container, options = {}) {
       step(springs[k], target, SPRING.colour);
     }
     step(springs.scale, m.orb.scale, SPRING.size);
-    for (const k of EYE_KEYS) step(springs[k], m.eyes[k], SPRING.eyes);
+    for (const k of EYE_KEYS) step(springs[k], m.eyes[k] ?? 0, SPRING.eyes);
     step(springs.tilt, b.tilt ?? 0, SPRING.tilt);
     step(springs.sparkle, b.sparkle ?? 0, SPRING.colour);
     level = ease(level, levelTarget, dt, 14);
@@ -326,6 +232,7 @@ export function createFace(container, options = {}) {
     v.tilt += (pose.rot ?? 0) * motion;
     v.smile = clamp(v.smile, 0, 1);
     v.comet = clamp(v.comet, 0, 1);
+    v.mOpen = clamp(v.mOpen, 0, 1);
 
     phase += v.speed * dt * motion;
     cometAngle = (cometAngle + dt * 3.2 * motion) % TAU;
@@ -333,16 +240,16 @@ export function createFace(container, options = {}) {
     // Body: squash and stretch, offsets, breathing (secondary action).
     const breathe = (b.breathe ?? 0.01) * Math.sin(time * TAU * 0.25 * (b.breatheRate ?? 1));
     const talk = b.levelBody ? level * 0.05 : 0;
-    const sq = ((pose.sq ?? 0) + breathe + talk) * motion;
+    const sq = ((pose.sq ?? 0) * POSE + breathe + talk) * motion;
     const stretch = { x: 1 / (1 + sq), y: 1 + sq }; // x * y = 1: area kept
-    const R = ORB_RADIUS * v.scale;
+    const R = BODY_RADIUS * v.scale;
     const shiver = b.shiver && !reduceMotion && Math.sin(time * 1.7) > 0.2 ? Math.sin(time * 38) * 0.006 : 0;
     const center = {
-      x: ((pose.dx ?? 0) * motion) + shiver,
-      y: ((pose.dy ?? 0) * motion) + (stretch.y - 1) * R, // squash about the base, not the middle
+      x: ((pose.dx ?? 0) * POSE * motion) + shiver,
+      y: ((pose.dy ?? 0) * POSE * motion) + (stretch.y - 1) * R, // squash about the base, not the middle
     };
 
-    // Follow-through: the eyes are a looser part of the body, so they trail its moves.
+    // Follow-through: the features are a looser part of the body, so they trail its moves.
     if (prevBody) {
       lag.x.x -= (center.x - prevBody.x) * 0.6;
       lag.y.x -= (center.y - prevBody.y) * 0.6;
@@ -351,54 +258,149 @@ export function createFace(container, options = {}) {
     spring(lag.x, 0, SPRING.lag.k, reduceMotion ? 1 : SPRING.lag.z, dt);
     spring(lag.y, 0, SPRING.lag.k, reduceMotion ? 1 : SPRING.lag.z, dt);
 
-    const ringLevel = b.levelRing ? level * b.levelRing : 0;
-    orb.draw({
-      time: time * motion, phase, scale: v.scale * (1 + ringLevel * 0.024), center, stretch, cometAngle,
-      hue: v.hue, spread: v.spread, sat: v.sat, ring: v.ring, glow: v.glow, core: v.core,
-      wobble: v.wobble, fill: v.fill, comet: v.comet, dim: v.dim, sparkle: v.sparkle,
-      level: ringLevel,
-    });
-    drawEyes(v, center, stretch, blinkAmount(b));
+    draw(v, center, stretch, blinkAmount(b), b);
   }
 
-  function drawEyes(v, center, stretch, blink) {
-    const W = eyeCanvas.width, H = eyeCanvas.height;
+  // ---- drawing ----
+  const hsl = (h, s, l, a = 1) =>
+    `hsla(${((h % 1) + 1) % 1 * 360}, ${clamp(s, 0, 1) * 100}%, ${clamp(l, 0, 1) * 100}%, ${a})`;
+
+  // Line work only: one colour per mood for the outline, the ring and the features, over a very
+  // faint wash of the same colour so the face has a little presence on any background.
+  function draw(v, center, stretch, blink, b) {
+    const W = canvas.width, H = canvas.height;
     ctx.clearRect(0, 0, W, H);
     const unit = Math.min(W, H) / 2;
-    const R = ORB_RADIUS * v.scale * unit;
-    const b = MOODS[mood].behaviour;
-
-    // Speaking squashes the eyes a little with the voice.
-    const talk = b.levelEyes ? 1 - level * 0.35 : 1;
-    const lift = b.levelEyes ? level * 0.03 : 0;
+    const R = BODY_RADIUS * v.scale * unit;
+    const lightness = clamp(v.core * v.dim, 0.1, 0.9);
+    const line = hsl(v.hue, v.sat, lightness);
+    const stroke = Math.max(1.5, R * 0.05);
+    const ringLevel = b.levelRing ? level * b.levelRing : 0;
 
     ctx.save();
-    // Squash and stretch about the orb's centre, so the eyes deform with the body.
     ctx.translate(W / 2 + center.x * unit, H / 2 - center.y * unit);
     ctx.scale(stretch.x, stretch.y);
+    ctx.lineCap = ctx.lineJoin = 'round';
+    ctx.strokeStyle = ctx.fillStyle = line;
+
+    drawRing(v, R, ringLevel, line, stroke);
+
+    // The outline: a closed line with a softly wobbling edge.
+    const edge = (a) => R * (1 + v.wobble * 0.03 *
+      (Math.sin(a * 3 + time * 1.3) + 0.6 * Math.sin(a * 5 - time * 0.9) + 0.4 * Math.sin(a * 2 + time * 0.5)));
+    ctx.beginPath();
+    for (let i = 0; i <= 96; i++) {
+      const a = (i / 96) * TAU, r = edge(a);
+      i ? ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r) : ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+    }
+    ctx.closePath();
+    ctx.globalAlpha = 0.07;
+    ctx.fill();
+    ctx.globalAlpha = 1;
+    ctx.lineWidth = stroke;
+    ctx.stroke();
+
+    // Features sit in a looser frame: they trail the body and tilt with the head.
+    ctx.save();
     ctx.translate(lag.x.x * unit, -lag.y.x * unit);
     ctx.rotate(v.tilt);
+    const RF = R * FEATURE;
+    const talk = b.levelEyes ? 1 - level * 0.3 : 1;
+    const lift = b.levelEyes ? level * 0.03 : 0;
     for (const side of [-1, 1]) {
       const size = side < 0 ? v.sizeL : v.sizeR;
-      const w = v.w * R * size;
-      const h = Math.max(v.h * R * size * talk * (1 - 0.92 * blink), w * 0.18);
-      const x = side * v.gap * R + look.x.x * 0.2 * R;
-      const y = -(v.y + lift) * R + look.y.x * 0.16 * R;
-      drawEye(ctx, x, y, w, h, side < 0 ? v.tiltL : v.tiltR, v.smile);
+      const w = v.w * RF * size;
+      const h = Math.max(v.h * RF * size * talk * (1 - 0.92 * blink), 0);
+      const x = side * v.gap * RF + look.x.x * 0.2 * RF;
+      const y = -(v.y + lift) * RF + look.y.x * 0.16 * RF;
+      drawEye(x, y, w, h, side < 0 ? v.tiltL : v.tiltR, v.smile, stroke);
     }
-    ctx.restore();
+    drawMouth(v, RF, b, stroke);
+    ctx.restore();   // features
+    ctx.restore();   // body frame
 
-    if (b.zzz) drawZzz(W / 2 + center.x * unit + R * 0.55, H / 2 - center.y * unit - R * 0.75, R);
+    if (b.zzz) drawZzz(W / 2 + center.x * unit + R * 0.62, H / 2 - center.y * unit - R * 0.8, R, line);
   }
 
-  function drawZzz(x, y, R) {
+  // The ring: a few short arcs circling the outline, turned by the phase. Brighter as `ring`
+  // grows and as the voice rises. While syncing, one arc races round with a fading tail.
+  function drawRing(v, R, ringLevel, line, stroke) {
+    const orbit = R * (1.14 + ringLevel * 0.05);
+    ctx.lineWidth = Math.max(1, stroke * 0.55);
+    if (v.ring > 0.02) {
+      for (let i = 0; i < 3; i++) {
+        const a = phase * TAU + (i / 3) * TAU;
+        ctx.globalAlpha = clamp(v.ring * (0.35 + 0.15 * Math.sin(time * 1.2 + i * 2)) , 0, 1);
+        ctx.beginPath();
+        ctx.arc(0, 0, orbit, a, a + 0.5 + ringLevel * 0.5);
+        ctx.stroke();
+      }
+    }
+    if (v.comet > 0.02) {
+      for (let i = 0; i < 6; i++) {
+        const a = cometAngle - i * 0.16;
+        ctx.globalAlpha = v.comet * (1 - i / 6);
+        ctx.beginPath();
+        ctx.arc(0, 0, orbit, a - 0.16, a);
+        ctx.stroke();
+      }
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  // An eye is a short vertical line. As it closes (a blink, sleep) it turns into a flat line, and a
+  // smile bends it into a small ^.
+  function drawEye(x, y, w, h, tilt, smile, stroke) {
     ctx.save();
-    ctx.fillStyle = '#fff';
+    ctx.translate(x, y);
+    ctx.rotate(tilt);
+    const lw = Math.max(stroke * 1.1, w * 0.9);
+    ctx.lineWidth = lw;
+    const arcShare = smoothstep(0.4, 0.65, smile);
+    const closed = 1 - smoothstep(0.3, 0.9, h / Math.max(w, 1));
+    if (arcShare < 0.99) {
+      ctx.globalAlpha = 1 - arcShare;
+      const half = Math.max(0, h / 2 - lw / 2), hx = closed * lw * 1.1;
+      ctx.beginPath();
+      ctx.moveTo(-hx, -half);
+      ctx.lineTo(hx, half);
+      ctx.stroke();
+    }
+    if (arcShare > 0.01) {
+      ctx.globalAlpha = arcShare;
+      const radius = lw * 1.15, span = 1.05;
+      ctx.beginPath();
+      ctx.arc(0, radius * 0.6, radius, -Math.PI / 2 - span, -Math.PI / 2 + span);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  // The mouth: one line, curved a little for a smile or a frown. Speaking opens it into a small
+  // outline that follows the voice.
+  function drawMouth(v, RF, b, stroke) {
+    const open = clamp(v.mOpen + (b.levelEyes ? level * 0.5 : 0), 0, 1) * 0.6;
+    const w = Math.max(RF * 0.05, v.mW * RF * MOUTH);
+    const c = clamp(v.mCurve, -1, 1) * 0.55;
+    ctx.save();
+    ctx.translate(look.x.x * 0.1 * RF, -v.mY * RF);
+    ctx.lineWidth = stroke;
+    ctx.beginPath();
+    ctx.moveTo(-w / 2, -c * w * 0.08);
+    ctx.quadraticCurveTo(0, c * w * 0.5, w / 2, -c * w * 0.08);
+    if (open > 0.05) ctx.quadraticCurveTo(0, c * w * 0.5 + open * w * 1.5, -w / 2, -c * w * 0.08);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawZzz(x, y, R, colour) {
+    ctx.save();
+    ctx.fillStyle = colour;
     ctx.textAlign = 'center';
     for (let i = 0; i < 3; i++) {
       const t = (time * 0.35 + i / 3) % 1;
       ctx.globalAlpha = Math.sin(Math.PI * t) * 0.7;
-      ctx.font = `600 ${Math.round(R * (0.12 + t * 0.1))}px system-ui, sans-serif`;
+      ctx.font = `500 ${Math.round(R * (0.14 + t * 0.12))}px system-ui, sans-serif`;
       ctx.fillText('z', x + t * R * 0.3 + Math.sin(t * 6) * R * 0.04, y - t * R * 0.6);
     }
     ctx.restore();
@@ -408,11 +410,8 @@ export function createFace(container, options = {}) {
   function resize() {
     const r = container.getBoundingClientRect();
     const dpr = Math.min(devicePixelRatio || 1, 2);
-    for (const c of [orbCanvas, eyeCanvas]) {
-      c.width = Math.max(1, Math.round(r.width * dpr));
-      c.height = Math.max(1, Math.round(r.height * dpr));
-    }
-    orb.resize(orbCanvas.width, orbCanvas.height);
+    canvas.width = Math.max(1, Math.round(r.width * dpr));
+    canvas.height = Math.max(1, Math.round(r.height * dpr));
     if (!autoplay && ready) update(0); // resizing clears the canvas; repaint the held frame
   }
   let ready = false;
@@ -447,8 +446,7 @@ export function createFace(container, options = {}) {
       ro.disconnect();
       removeEventListener('pointermove', onPointer);
       document.removeEventListener('visibilitychange', onVisibility);
-      orbCanvas.remove();
-      eyeCanvas.remove();
+      canvas.remove();
     },
   };
 }
@@ -470,113 +468,6 @@ function samplePose(def, p) {
     out[f] = 0.5 * (2 * b + (c - a) * u + (2 * a - 5 * b + 4 * c - d) * u * u + (3 * b - a - 3 * c + d) * u * u * u);
   }
   return out;
-}
-
-function drawEye(ctx, x, y, w, h, tilt, smile) {
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.rotate(tilt);
-  ctx.fillStyle = ctx.strokeStyle = '#fff';
-  ctx.shadowColor = 'rgba(255,255,255,0.85)';
-  ctx.shadowBlur = w * 0.9;
-  // A smile squashes the pill flat, then curves it into a ^, rather than fading
-  // one shape over the other.
-  const pillShare = 1 - smoothstep(0.35, 0.6, smile);
-  const arcShare = smoothstep(0.4, 0.65, smile);
-  if (pillShare > 0.01) { // a rounded pill
-    ctx.globalAlpha = pillShare;
-    h = Math.max(h * (1 - smile * 1.4), w * 0.45);
-    const rr = Math.min(w, h) / 2;
-    ctx.beginPath();
-    ctx.moveTo(-w / 2 + rr, -h / 2);
-    ctx.arcTo(w / 2, -h / 2, w / 2, h / 2, rr);
-    ctx.arcTo(w / 2, h / 2, -w / 2, h / 2, rr);
-    ctx.arcTo(-w / 2, h / 2, -w / 2, -h / 2, rr);
-    ctx.arcTo(-w / 2, -h / 2, w / 2, -h / 2, rr);
-    ctx.closePath();
-    ctx.fill();
-  }
-  if (arcShare > 0.01) { // a happy arc: ^, bending as it arrives
-    ctx.globalAlpha = arcShare;
-    ctx.lineWidth = w * 0.5;
-    ctx.lineCap = 'round';
-    const bend = 0.3 + 0.7 * arcShare;              // 0.3 almost flat .. 1 full curve
-    const span = 0.25 + 0.77 * bend;                // half-angle of the arc, radians
-    const radius = (w * 0.9) / Math.sin(span);      // keeps the arc the same width
-    ctx.beginPath();
-    ctx.arc(0, radius * Math.cos(span) - w * 0.15, radius, -Math.PI / 2 - span, -Math.PI / 2 + span);
-    ctx.stroke();
-  }
-  ctx.restore();
-}
-
-function createOrbRenderer(canvas) {
-  const gl = canvas.getContext('webgl', { premultipliedAlpha: true, alpha: true, antialias: true });
-  if (!gl) return createFallbackOrb(canvas);
-
-  const prog = gl.createProgram();
-  for (const [type, src] of [[gl.VERTEX_SHADER, VERT], [gl.FRAGMENT_SHADER, FRAG]]) {
-    const s = gl.createShader(type);
-    gl.shaderSource(s, src);
-    gl.compileShader(s);
-    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
-    gl.attachShader(prog, s);
-  }
-  gl.linkProgram(prog);
-  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
-  gl.useProgram(prog);
-
-  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-  const loc = gl.getAttribLocation(prog, 'p');
-  gl.enableVertexAttribArray(loc);
-  gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-
-  const FLOATS = ['time', 'phase', 'scale', 'hue', 'spread', 'sat', 'ring', 'glow', 'core', 'wobble',
-    'fill', 'comet', 'cometAngle', 'level', 'dim', 'sparkle'];
-  const u = {};
-  for (const name of [...FLOATS, 'res', 'center', 'stretch']) u[name] = gl.getUniformLocation(prog, 'u_' + name);
-
-  return {
-    resize(w, h) { gl.viewport(0, 0, w, h); gl.uniform2f(u.res, w, h); },
-    draw(p) {
-      for (const k of FLOATS) gl.uniform1f(u[k], p[k]);
-      gl.uniform2f(u.center, p.center.x, p.center.y);
-      gl.uniform2f(u.stretch, p.stretch.x, p.stretch.y);
-      gl.clearColor(0, 0, 0, 0);
-      gl.clear(gl.COLOR_BUFFER_BIT);
-      gl.drawArrays(gl.TRIANGLES, 0, 3);
-    },
-  };
-}
-
-// Without WebGL: a simpler ring drawn with a conic gradient, so the face still shows.
-function createFallbackOrb(canvas) {
-  const ctx = canvas.getContext('2d');
-  return {
-    resize() {},
-    draw(p) {
-      const W = canvas.width, H = canvas.height, unit = Math.min(W, H) / 2;
-      const R = ORB_RADIUS * p.scale * unit;
-      ctx.clearRect(0, 0, W, H);
-      ctx.save();
-      ctx.translate(W / 2 + p.center.x * unit, H / 2 - p.center.y * unit);
-      ctx.scale(p.stretch.x, p.stretch.y);
-      ctx.globalAlpha = p.dim;
-      ctx.fillStyle = '#04262a';
-      ctx.beginPath(); ctx.arc(0, 0, R, 0, TAU); ctx.fill();
-      const g = ctx.createConicGradient(-p.phase * TAU, 0, 0);
-      for (let i = 0; i <= 6; i++) {
-        g.addColorStop(i / 6, `hsl(${((p.hue - p.spread * i / 6) * 360 + 360) % 360}, ${p.sat * 100}%, 60%)`);
-      }
-      ctx.strokeStyle = g;
-      ctx.lineWidth = R * (0.12 + 0.08 * p.ring);
-      ctx.shadowColor = `hsl(${p.hue * 360}, ${p.sat * 100}%, 60%)`;
-      ctx.shadowBlur = R * 0.3 * p.glow;
-      ctx.beginPath(); ctx.arc(0, 0, R * 0.9, 0, TAU); ctx.stroke();
-      ctx.restore();
-    },
-  };
 }
 
 function layer(container) {

@@ -19,6 +19,14 @@ internal sealed class FaceView : Panel
         ["idle", "greeting", "listening", "thinking", "speaking", "happy", "suggesting", "concerned", "syncing", "sleeping", "private"];
     private static Task<CoreWebView2Environment>? _env;
 
+    /// <summary>The one browser environment every face on the PC (and the companion window) shares.</summary>
+    internal static Task<CoreWebView2Environment> SharedEnvironment() =>
+        _env ??= CoreWebView2Environment.CreateAsync(null,
+            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Synapse", "WebView2"));
+
+    /// <summary>The folder the page files are served from (face.js, moods.js, face.html, companion.html).</summary>
+    internal const string VirtualHost = Host;
+
     private readonly string _mode;
     private readonly string? _word;
     private WebView2? _web;
@@ -26,9 +34,12 @@ internal sealed class FaceView : Panel
     private string _mood;
     private HeroText? _hero;
     private Mark? _fallback;
+    // The face looks at the cursor wherever it is in the window, not only over its own card.
+    private readonly System.Windows.Forms.Timer _gaze = new() { Interval = 33 };
+    private Point _lastCursor = new(int.MinValue, 0);
 
     public sealed record Chip(string Value, string Label);
-    public sealed record HeroText(string Hello, string Name, string Date, IReadOnlyList<Chip> Chips);
+    public sealed record HeroText(string Hello, string Name, string Date, IReadOnlyList<Chip> Chips, string Next = "");
 
     public FaceView(string mode, Color ground, string mood = "idle", string? word = null)
     {
@@ -38,6 +49,21 @@ internal sealed class FaceView : Panel
         _mood = Moods.Contains(mood) ? mood : "idle";
         BackColor = ground;
         Margin = new Padding(0);
+        _gaze.Tick += (_, _) => FollowCursor();
+    }
+
+    private void FollowCursor()
+    {
+        if (!_ready || _web?.CoreWebView2 is null || !Visible || IsDisposed) return;
+        var form = FindForm();
+        if (form is null || form.WindowState == FormWindowState.Minimized) return;
+        var screen = Cursor.Position;
+        if (screen == _lastCursor) return;
+        _lastCursor = screen;
+        var p = _web.PointToClient(screen);
+        var scale = 96.0 / Math.Max(96, _web.DeviceDpi);   // the page works in CSS pixels
+        _ = _web.CoreWebView2.ExecuteScriptAsync(
+            $"movePointer({(p.X * scale).ToString(System.Globalization.CultureInfo.InvariantCulture)},{(p.Y * scale).ToString(System.Globalization.CultureInfo.InvariantCulture)})");
     }
 
     public string Mood => _mood;
@@ -67,7 +93,7 @@ internal sealed class FaceView : Panel
         if (_hero is null) return;
         var json = JsonSerializer.Serialize(new
         {
-            hello = _hero.Hello, name = _hero.Name, date = _hero.Date,
+            hello = _hero.Hello, name = _hero.Name, date = _hero.Date, next = _hero.Next,
             chips = _hero.Chips.Select(c => new { value = c.Value, label = c.Label }),
         });
         Run($"setHero({json})");
@@ -87,9 +113,7 @@ internal sealed class FaceView : Panel
         {
             var folder = Path.Combine(AppContext.BaseDirectory, "face");
             if (!File.Exists(Path.Combine(folder, "face.html"))) throw new FileNotFoundException("face.html");
-            _env ??= CoreWebView2Environment.CreateAsync(null,
-                Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Synapse", "WebView2"));
-            var env = await _env;
+            var env = await SharedEnvironment();
             if (IsDisposed) return;
             var web = new WebView2 { Dock = DockStyle.Fill, DefaultBackgroundColor = BackColor };
             Controls.Add(web);
@@ -116,6 +140,7 @@ internal sealed class FaceView : Panel
                 if (a.TryGetWebMessageAsString() != "ready") return;
                 _ready = true;
                 Push();
+                _gaze.Start();
             };
             _web = web;
             var bg = $"{BackColor.R:X2}{BackColor.G:X2}{BackColor.B:X2}";
@@ -132,6 +157,12 @@ internal sealed class FaceView : Panel
             PlaceFallback();
             Invalidate();
         }
+    }
+
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing) _gaze.Dispose();
+        base.Dispose(disposing);
     }
 
     protected override void OnResize(EventArgs e)

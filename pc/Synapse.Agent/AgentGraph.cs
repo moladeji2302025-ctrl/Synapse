@@ -21,6 +21,7 @@ public sealed class AgentGraph : IDisposable
     public Sync Sync { get; }
     public PcLearner Learner { get; }
     public DevicePresence Presence { get; }
+    public Companion.CompanionHub Hub { get; } = new();
 
     private readonly ActiveWindowCollector _window;
     private readonly PresenceCollector _presence;

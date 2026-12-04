@@ -125,8 +125,9 @@ the current text of the law and any regulator guidance before launch.
 - **Android:** a persistent notification while recording is on.
 - **Windows:** a tray icon while recording is on.
 - **Both:** the user can open a log of what was captured and of every automated action.
-- **Screen companion (built on the PC):** a card on screen while it is open, whose orb changes
-  colour while it reads and thinks; Private turns grey and stops all reading.
+- **Screen companion (built on the PC):** a face on screen whose colour changes while it reads and
+  thinks; it reads and takes a picture only when the user presses Look or asks; Private turns grey
+  and stops all reading.
 
 ## 3. What is captured, and where it stays
 
@@ -154,7 +155,7 @@ the current text of the law and any regulator guidance before launch.
 | `pc_av_in_use` | Whether the microphone or camera is in use | Audio, video and images | Events |
 | `calendar` | Entries, as times, titles and state | — | Events |
 | `connector_<name>` | See section 7 | Message bodies and credentials | See section 7 |
-| `screen_companion` (PC) | Control names and plain field values of the window being worked in, on Look or a window change | Password fields; the lock screen; private windows; banking, payment and sign-in screens; password managers | Sent to the companion function for one reply, then dropped |
+| `screen_companion` (PC) | Control names and plain field values of the window being worked in, plus one small picture of that window, only when the user presses Look or asks; short habit lines (counts of the user's own recent app use) | Password fields; the lock screen; private windows; banking, payment and sign-in screens; password managers | Sent to the companion function for one reply, then dropped |
 
 Each row is its own switch, off until the user turns it on. **[Decided]** The full category list
 and its use in the database are in `DATA_MODEL.md`, section 6.
@@ -216,8 +217,12 @@ and its use in the database are in `DATA_MODEL.md`, section 6.
 - **Provider terms.** Free tiers often let the provider keep or train on inputs. Check the
   terms before any user data reaches a provider, prefer a provider that does not retain or
   train on it, and tell the user plainly where their data goes. **[Decided]** for the check.
-- **Screen companion (built on the PC).** Sends extracted text (UI Automation), never
-  screenshots. The function checks the `screen_companion` switch with the user's own token,
+- **Screen companion (built on the PC).** Sends extracted text (UI Automation) and, only when the
+  user presses Look or asks, one small JPEG of that one window (longest side 1024 px), which a
+  vision model (Groq-hosted, a third party) reads for that reply; it is never taken by the
+  automatic parts, never of a window showing a password field or on the never-read list, and
+  never saved on the PC or the server. It also sends short lines of the user's own recent app
+  use (apps and counts, no titles). The function checks the `screen_companion` switch with the user's own token,
   masks runs of four or more digits, and stores nothing; the PC keeps nothing either. Never
   read: password fields (left out entirely), the lock screen and secure desktop, private
   browsing windows, windows whose title marks banking, payment, checkout, wallet or sign-in,

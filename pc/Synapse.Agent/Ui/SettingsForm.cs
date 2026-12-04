@@ -45,10 +45,12 @@ public sealed class SettingsForm : Form
         Shown += (_, _) => _fade.Start();
         _g.Uploaded += OnUploaded;
         _g.Consent.Changed += OnConsentChanged;
+        _g.Hub.Changed += OnCompanion;
         FormClosed += (_, _) =>
         {
             _g.Uploaded -= OnUploaded;
             _g.Consent.Changed -= OnConsentChanged;
+            _g.Hub.Changed -= OnCompanion;
             _fade.Dispose();
             _refresh?.Dispose();
         };
@@ -233,23 +235,28 @@ public sealed class SettingsForm : Form
     // Signed in: header, pill bar, and four pages that share one stage.
     // ---------------------------------------------------------------------------------------
 
-    private enum Page { Today, Recording, Devices, Account }
+    private enum Page { Today, Tasks, Recording, Devices, Account }
     private Page _page = Page.Today;
-    private readonly Panel[] _pages = new Panel[4];
+    private readonly Panel[] _pages = new Panel[5];
     private Panel _stage = null!;
     private FaceView _tile = null!, _hero = null!;
     private StatusPill _status = null!;
     private Avatar _avatar = null!;
+    private SoftButton _companionButton = null!;
     private StatCard[] _stats = [];
     private HourChart _hours = null!;
     private TopAppsCard _apps = null!;
     private DayCard _day = null!;
-    private DevicesCard _devToday = null!, _devPage = null!;
+    private BriefCard _briefCard = null!;
+    private TasksCard _tasksCard = null!;
+    private DevicesCard _devPage = null!;
     private readonly List<(PcCategory Category, SwitchRow Row)> _switches = [];
     private InfoRow _upload = null!;
     private ActivityStats _activity = new();
     private List<DayItem> _items = [];
+    private List<TaskItem> _tasks = [];
     private List<DeviceStatus> _devices = [];
+    private int _done;
     private string _first = "";
     private bool _uploading;
 
@@ -279,16 +286,20 @@ public sealed class SettingsForm : Form
             Text = "Synapse", AutoSize = true, Font = Look.Heading, ForeColor = Ink, BackColor = Ground,
             Location = new Point(86, 24),
         };
-        var nav = new PillNav(["Today", "Recording", "Devices", "Account"], 560, (int)_page) { Location = new Point(0, 6) };
+        var nav = new PillNav(["Today", "Tasks", "Recording", "Devices", "Account"], 640, (int)_page) { Location = new Point(0, 6) };
         nav.Selected += i => ShowPage((Page)i);
         _status = new StatusPill();
         _avatar = new Avatar();
-        header.Controls.AddRange([_tile, brand, nav, _status, _avatar]);
+        _companionButton = Pill("Companion", main: true, height: 38);
+        _companionButton.Margin = new Padding(0);
+        _companionButton.Click += (_, _) => _g.Hub.Open();
+        header.Controls.AddRange([_tile, brand, nav, _companionButton, _status, _avatar]);
         void ArrangeHeader()
         {
             nav.Left = (header.ClientSize.Width - nav.Width) / 2;
             _avatar.Location = new Point(header.ClientSize.Width - 28 - _avatar.Width, 19);
             _status.Location = new Point(_avatar.Left - 14 - _status.Width, 21);
+            _companionButton.Location = new Point(_status.Left - 14 - _companionButton.Width, 19);
         }
         header.Resize += (_, _) => ArrangeHeader();
         _status.SizeChanged += (_, _) => ArrangeHeader();
@@ -300,6 +311,7 @@ public sealed class SettingsForm : Form
             _stage.Controls.Add(_pages[i]);
         }
         BuildToday(_pages[(int)Page.Today]);
+        BuildTasks(_pages[(int)Page.Tasks]);
         BuildRecording(_pages[(int)Page.Recording]);
         BuildDevicesPage(_pages[(int)Page.Devices]);
         BuildAccount(_pages[(int)Page.Account]);
@@ -344,8 +356,38 @@ public sealed class SettingsForm : Form
         _hours = new HourChart();
         _apps = new TopAppsCard();
         _day = new DayCard();
-        _devToday = new DevicesCard();
-        p.Controls.AddRange([_hero, .. _stats, _hours, _apps, _day, _devToday]);
+        _briefCard = new BriefCard();
+        p.Controls.AddRange([_hero, .. _stats, _hours, _apps, _day, _briefCard]);
+    }
+
+    private void BuildTasks(Panel p)
+    {
+        _tasksCard = new TasksCard();
+        _tasksCard.Verdict += async (t, keep) =>
+        {
+            if (keep) _tasksCard.Apply(t, t with { Verdict = "confirmed" }); else { _tasksCard.Drop(t); _tasks.RemoveAll(x => x.Id == t.Id); }
+            Chime.Play(ChimeKind.Tap);
+            try { await DashboardData.SetVerdict(_g, t.Id, keep); }
+            catch (Exception e) when (e is IOException or HttpRequestException or TaskCanceledException or ApiException) { await LoadData(); }
+            if (!IsDisposed) UpdateHero();
+        };
+        _tasksCard.Max += async (t, max) =>
+        {
+            var level = Array.IndexOf(["suggest", "ask_first", "always"], t.Level) > Array.IndexOf(["suggest", "ask_first", "always"], max) ? max : t.Level;
+            _tasksCard.Apply(t, t with { MaxLevel = max, Level = level });
+            Chime.Play(ChimeKind.Tap);
+            try { await DashboardData.SetMax(_g, t, max); }
+            catch (Exception e) when (e is IOException or HttpRequestException or TaskCanceledException or ApiException) { await LoadData(); }
+        };
+        p.Controls.Add(_tasksCard);
+    }
+
+    private void LayoutTasks(Panel p)
+    {
+        const int edge = 24, s = SoftCard.Shade;
+        var w = p.ClientSize.Width - edge * 2;
+        var h = p.ClientSize.Height - s - edge;
+        _tasksCard.SetBounds(edge - s, 0, w + s * 2, h + s * 2);
     }
 
     private void LayoutToday(Panel p)
@@ -374,7 +416,7 @@ public sealed class SettingsForm : Form
         var y3 = y2 + h2 + gap;
         var h3 = Math.Max(200, y0 + h - y3);
         Place(_day, rx, y3, wa, h3);
-        Place(_devToday, rx + wa + gap, y3, rw - wa - gap, h3);
+        Place(_briefCard, rx + wa + gap, y3, rw - wa - gap, h3);
     }
 
     private static string Greeting() => DateTime.Now.Hour switch
@@ -388,13 +430,12 @@ public sealed class SettingsForm : Form
     private void UpdateHero()
     {
         var on = Enum.GetValues<PcCategory>().Count(_g.Consent.IsEnabled);
-        var online = _devices.Count(d => d.Id == _g.Session.DeviceId || d.Online(DateTimeOffset.UtcNow));
         _hero.SetHero(new FaceView.HeroText(Greeting(), _first, DateTime.Now.ToString("dddd, d MMMM"),
         [
-            new FaceView.Chip($"{on}/{Enum.GetValues<PcCategory>().Length}", "Recording"),
-            new FaceView.Chip(Math.Max(1, online).ToString(), "Online"),
-            new FaceView.Chip(_items.Count.ToString(), "Planned"),
-        ]));
+            new FaceView.Chip(Remaining().Count.ToString(), "Planned"),
+            new FaceView.Chip(_tasks.Count.ToString(), "Tasks"),
+            new FaceView.Chip(_done.ToString(), "Done"),
+        ], Companion.Insight.Heads(_items, DateTime.Now)));
         var initials = string.Concat(_first.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(w => char.ToUpperInvariant(w[0])));
         _avatar.Text = initials.Length > 0 ? initials : "S";
         _avatar.Invalidate();
@@ -409,18 +450,15 @@ public sealed class SettingsForm : Form
         _stats[1].Set("Longest focus", ActivityStats.Duration(a.LongestFocusMinutes),
             a.LongestFocusApp is { } app ? ActivityStats.AppName(app) : "None yet", StatCard.Tone.Neutral, []);
         _stats[2].Set("Apps used", a.AppCount.ToString(), "Today", StatCard.Tone.Neutral, []);
-        var waiting = _g.Db.PendingCount();
-        _stats[3].Set("Waiting to upload", waiting.ToString(), UploadDetailShort(), waiting == 0 ? StatCard.Tone.Good : StatCard.Tone.Neutral, []);
+        var left = Remaining();
+        _stats[3].Set("Planned", left.Count.ToString(),
+            left.Count > 0 ? $"Next {left[0].Start:HH:mm}" : "Nothing left", StatCard.Tone.Neutral, []);
         _hours.Set(a.Hours);
         _apps.Set(a.TopApps);
     }
 
-    private string UploadDetailShort()
-    {
-        var last = _g.Session.LastUpload?.ToLocalTime();
-        if (last is null) return "Not yet";
-        return last.Value.Date == DateTime.Today ? $"Last {last.Value:HH:mm}" : $"Last {last.Value:d MMM}";
-    }
+    /// <summary>The blocks of today that have not finished and were not skipped.</summary>
+    private List<DayItem> Remaining() => _items.Where(i => i.End > DateTime.Now && i.State != "skipped").ToList();
 
     /// <summary>Reads this PC's own app-use sessions, the plan and the device list; paints what arrives.</summary>
     private async Task LoadData()
@@ -443,16 +481,24 @@ public sealed class SettingsForm : Form
                 _first = f ?? "";
             }
             var items = DashboardData.Today(_g);
+            var tasks = DashboardData.Tasks(_g);
+            var done = DashboardData.DoneToday(_g);
             var devices = _g.Presence.Devices();
             try { _items = await items; _day.Set(_items); }
+            catch (Exception e) when (e is IOException or HttpRequestException or TaskCanceledException or ApiException) { }
+            try { _briefCard.Set(await DashboardData.Brief(_g, _items)); }
+            catch (Exception e) when (e is IOException or HttpRequestException or TaskCanceledException or ApiException) { }
+            try { _tasks = await tasks; _tasksCard.Set(_tasks); }
+            catch (Exception e) when (e is IOException or HttpRequestException or TaskCanceledException or ApiException) { }
+            try { _done = await done; }
             catch (Exception e) when (e is IOException or HttpRequestException or TaskCanceledException or ApiException) { }
             try { _devices = await devices; }
             catch (Exception e) when (e is IOException or HttpRequestException or TaskCanceledException or ApiException) { }
             if (IsDisposed) return;
             if (_devices.Count == 0) _devices = [new DeviceStatus(_g.Session.DeviceId ?? "", "This PC", "pc", DateTimeOffset.UtcNow, DateTimeOffset.UtcNow.AddMinutes(2))];
             var me = _g.Session.DeviceId ?? "";
-            _devToday.Set(_devices, me);
             _devPage.Set(_devices, me);
+            UpdateStats();
             UpdateHero();
             LayoutPages();
             UpdateFaceMood();
@@ -462,12 +508,22 @@ public sealed class SettingsForm : Form
 
     private void UpdateFaceMood()
     {
-        var mood = !_g.Recording ? "private"
+        // The companion's state shows here too, so the face that watches and the face on the
+        // dashboard are one character; otherwise the face reflects uploads and the time of day.
+        var companion = _g.Hub.Mood;
+        var mood = companion is "listening" or "thinking" or "suggesting" or "happy" or "concerned" ? companion
+            : !_g.Recording ? "private"
             : _uploading ? "syncing"
             : DateTime.Now.Hour is >= 23 or < 5 ? "sleeping"
             : "idle";
         _hero.SetMood(mood);
         _tile.SetMood(mood == "sleeping" ? "idle" : mood);
+    }
+
+    private void OnCompanion()
+    {
+        if (!IsHandleCreated || IsDisposed || _g.Session.Current is null || _stats.Length == 0) return;
+        BeginInvoke(UpdateFaceMood);
     }
 
     // ---- Recording ----
@@ -662,6 +718,7 @@ public sealed class SettingsForm : Form
         if (_stage is null || _stage.IsDisposed || _pages[0] is null) return;
         _stage.SuspendLayout();
         LayoutToday(_pages[(int)Page.Today]);
+        LayoutTasks(_pages[(int)Page.Tasks]);
         LayoutRecording(_pages[(int)Page.Recording]);
         LayoutDevices(_pages[(int)Page.Devices]);
         LayoutAccount(_pages[(int)Page.Account]);

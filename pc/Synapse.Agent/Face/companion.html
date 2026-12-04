@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<!-- The screen companion on the PC. At rest it is only the shared face (face.js, moods.js) hovering
+     as an outline on the screen: no card, no box (the window is see-through; the app makes the page's
+     empty background transparent). Click the face, press the hotkey, or let it nudge you (a plan item
+     about to start) and the question box comes up under it, with four small buttons. What it has to
+     say appears in a filled card above the face, only when the user asks or clicks the face. The
+     window is exactly as tall as the page needs. The app (CompanionForm) drives it:
+       companion.show(reply, reveal)  companion.heads(text, soon)  companion.mode('on'|'off'|'private')
+       companion.theme('light'|'dark')  companion.openAsk()  companion.progress(i)  companion.ended(text)
+       setMood(name)  play(name)  movePointer(x, y)
+     and it answers with JSON strings through chrome.webview.postMessage({ t, ... }). -->
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  :root { --line: #fff; --ink: #fff; --halo: rgba(10,12,40,.92); --a: #23264a; --b: #3c3f86; }
+  html, body { margin: 0; background: transparent; overflow: hidden; user-select: none; cursor: default;
+    font-family: "Segoe UI Variable Text", "Segoe UI", sans-serif; color: var(--ink); -webkit-font-smoothing: antialiased; }
+  #app { position: absolute; left: 0; right: 0; bottom: 0; padding: 6px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+
+  /* The face, with a dark edge so its lines show on a light window too. */
+  .stage { position: relative; flex: none; width: 176px; height: 176px; }
+  .face { position: absolute; left: 0; top: 0; width: 176px; height: 176px;
+    filter: drop-shadow(0 0 1px var(--halo)) drop-shadow(0 0 1.5px var(--halo)); }
+  body.light { --line: #23264a; --ink: #23264a; --halo: rgba(255,255,255,.95); }
+  body.light .face { filter: brightness(.34) saturate(1.5) drop-shadow(0 0 1px #fff) drop-shadow(0 0 1.5px #fff); }
+
+  /* Outlined boxes: a line, no fill. */
+  .ol { box-sizing: border-box; border: 1.5px solid var(--line); border-radius: 18px; background: transparent; color: var(--ink);
+    text-shadow: 0 0 3px var(--halo), 0 0 2px var(--halo); box-shadow: 0 0 2px var(--halo); }
+  .tag { max-width: calc(100% - 12px); padding: 5px 12px; font-size: 12px; font-weight: 600; text-align: center; }
+  .tag[hidden], .ans[hidden], .mini[hidden], .ask[hidden], .turnon[hidden] { display: none; }
+  .ask { width: 100%; height: 38px; display: flex; align-items: center; padding: 0 14px; }
+  .ask input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--ink); font: 13px "Segoe UI Variable Text", "Segoe UI", sans-serif; user-select: text; text-shadow: inherit; }
+  .ask input::placeholder { color: var(--ink); opacity: .6; }
+  .turnon { width: 100%; height: 38px; cursor: pointer; font: 600 13px "Segoe UI Variable Text", "Segoe UI", sans-serif; }
+  .mini { display: flex; gap: 6px; }
+  .ib { width: 28px; height: 28px; border-radius: 14px; padding: 0; display: grid; place-items: center; cursor: pointer; border: 1.5px solid var(--line); background: transparent; color: var(--ink);
+    box-shadow: 0 0 2px var(--halo); transition: background .2s, transform .15s; }
+  .ib:hover { background: rgba(255,255,255,.2); } .ib:active { transform: scale(.92); }
+  .ib.on { background: var(--line); color: #fff; }
+  .ib svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 1px var(--halo)); }
+
+  /* What it has to say: a filled card so the text reads on any window. */
+  .ans { position: relative; box-sizing: border-box; width: 100%; padding: 12px 14px; border-radius: 16px; color: #fff;
+    background: linear-gradient(165deg, var(--a) 0%, var(--b) 140%); box-shadow: 0 0 0 1.5px rgba(255,255,255,.85), 0 0 3px 1px var(--halo); }
+  #out { max-height: 280px; overflow-y: auto; padding-right: 6px; }
+  #out::-webkit-scrollbar { width: 5px; } #out::-webkit-scrollbar-thumb { background: rgba(255,255,255,.25); border-radius: 3px; }
+  .x { position: absolute; top: 6px; right: 6px; width: 20px; height: 20px; border: 0; background: transparent; color: rgba(255,255,255,.6); cursor: pointer; padding: 0; }
+  .x:hover { color: #fff; } .x svg { width: 11px; height: 11px; stroke: currentColor; stroke-width: 2; fill: none; stroke-linecap: round; }
+  .doing { font: 700 14px/1.3 "Segoe UI Variable Display", "Segoe UI", sans-serif; margin: 0 16px 6px 0; }
+  .rise { animation: rise .45s cubic-bezier(.2,.8,.2,1) both; }
+  @keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  .step { display: flex; gap: 8px; align-items: baseline; font-size: 12.5px; line-height: 1.4; padding: 2px 0; color: rgba(255,255,255,.9); }
+  .step::before { content: ""; flex: none; width: 4px; height: 4px; border-radius: 50%; background: #d6d3ff; transform: translateY(-2px); }
+  .links { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .link { border: 1px solid rgba(214,211,255,.55); background: transparent; color: #fff; font: 600 11.5px "Segoe UI Variable Text", "Segoe UI", sans-serif;
+    padding: 5px 11px; border-radius: 14px; cursor: pointer; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; transition: background .2s; }
+  .link:hover { background: rgba(255,255,255,.14); }
+  .plan { margin-top: 10px; }
+  .plan .p { font-size: 12.5px; padding: 2px 0; display: flex; gap: 8px; color: rgba(255,255,255,.9); }
+  .plan .n { opacity: .55; width: 12px; flex: none; } .plan .p.now { color: #fff; font-weight: 700; } .plan .p.done { opacity: .5; }
+  .row { display: flex; gap: 6px; margin-top: 8px; }
+  .pill { border: 1px solid rgba(214,211,255,.55); background: transparent; color: #fff; height: 28px; padding: 0 14px; border-radius: 14px;
+    font: 600 12px "Segoe UI Variable Text", "Segoe UI", sans-serif; cursor: pointer; transition: background .2s, opacity .2s; }
+  .pill.main { background: #fff; color: #23264a; border-color: #fff; } .pill:disabled { opacity: .4; pointer-events: none; }
+  .note { font-size: 12.5px; opacity: .8; margin-top: 6px; }
+  .off .ask, .off .mini, .private .ask, .private .ans { display: none; }
+  .private .stage { opacity: .6; }
+  @media (prefers-reduced-motion: reduce) { .rise { animation: none; } }
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="ans" id="ans" hidden><button class="x" id="xans" title="Close"><svg viewBox="0 0 12 12"><path d="M2 2l8 8M10 2L2 10"/></svg></button><div id="out"></div></div>
+  <div class="ol tag" id="heads" hidden></div>
+  <div class="stage" id="top"><div class="face" id="face"></div></div>
+  <div class="mini" id="mini" hidden>
+    <button class="ib" id="look" title="Look"><svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
+    <button class="ib" id="doit" title="Do it"><svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg></button>
+    <button class="ib" id="priv" title="Private"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg></button>
+    <button class="ib" id="close" title="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <label class="ol ask" id="ask" hidden><input id="q" placeholder="Ask" maxlength="500" autocomplete="off" spellcheck="false"></label>
+  <button class="ol turnon" id="turnon" hidden>Turn on</button>
+</div>
+<script type="module">
+  import { createFace } from './face.js';
+  const $ = (id) => document.getElementById(id);
+  const post = (o) => window.chrome?.webview?.postMessage(JSON.stringify(o));
+  const face = createFace($('face'), { mood: 'idle' });
+  window.setMood = (m) => { if (face.mood !== m) face.setMood(m); };
+  window.setLevel = (v) => face.setLevel(v);
+  window.play = (n) => face.play(n);
+  window.movePointer = (x, y) => window.dispatchEvent(new PointerEvent('pointermove', { clientX: x, clientY: y }));
+
+  // The window is exactly as tall as the page needs.
+  let lastH = 0;
+  const reportSize = () => { const h = Math.ceil($('app').getBoundingClientRect().height); if (h !== lastH) { lastH = h; post({ t: 'size', h }); } };
+  new ResizeObserver(reportSize).observe($('app'));
+  // Resting (just the face): only the face's own area takes clicks, so the rest of the window does not
+  // block what is under it. Anything else showing (box, card, nudge): the whole window.
+  let lastHit = "";
+  const reportHit = () => {
+    const resting = ['ask', 'mini', 'turnon', 'ans', 'heads'].every((id) => $(id).hidden);
+    const r = $('top').getBoundingClientRect();
+    const m = resting ? { t: 'hit', x: r.left, w: r.width, h: r.height, below: innerHeight - r.bottom } : { t: 'hit', all: true };
+    const s = JSON.stringify(m);
+    if (s !== lastHit) { lastHit = s; post(m); }
+  };
+
+  // ---- State: the box (asking), the answer card, and whether a nudge is showing ----
+  let mode = 'on', asking = false, cardOpen = false, stored = null, headsText = '', soon = false;
+  const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+  const out = $('out');
+  function paint() {
+    const on = mode === 'on';
+    $('ask').hidden = !(asking && on);
+    $('mini').hidden = !(asking && mode !== 'off');
+    $('turnon').hidden = !(asking && mode === 'off');
+    $('ans').hidden = !(cardOpen && stored && on);
+    $('heads').hidden = !(headsText && on && (asking || soon));
+    reportSize(); reportHit(); setTimeout(() => { reportSize(); reportHit(); }, 60); setTimeout(() => { reportSize(); reportHit(); }, 500);   // also after the card animates in
+  }
+  function setAsking(v) { asking = v; if (!v) cardOpen = false; paint(); if (v) setTimeout(() => $('q').focus(), 50); }
+
+  // Press and move to drag the face; a click on it opens or closes the box.
+  let down = null;
+  $('top').addEventListener('mousedown', (e) => { if (e.button === 0) down = { x: e.screenX, y: e.screenY }; });
+  window.addEventListener('mousemove', (e) => { if (down && (e.buttons & 1) && Math.hypot(e.screenX - down.x, e.screenY - down.y) > 4) { down = null; post({ t: 'drag' }); } });
+  window.addEventListener('mouseup', () => {
+    if (!down) return; down = null;
+    if (!asking) { cardOpen = !!stored; setAsking(true); post({ t: 'focus' }); }
+    else if (stored && !cardOpen) { cardOpen = true; paint(); }
+    else setAsking(false);
+  });
+  $('close').onclick = () => post({ t: 'close' });
+  $('priv').onclick = () => post({ t: 'private' });
+  $('turnon').onclick = () => post({ t: 'turnon' });
+  $('look').onclick = () => post({ t: 'look' });
+  $('doit').onclick = () => post({ t: 'do', q: $('q').value.trim() });
+  $('xans').onclick = () => { cardOpen = false; paint(); };
+  $('q').addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') { setAsking(false); return; }
+    if (e.key !== 'Enter') return;
+    e.preventDefault();
+    const v = $('q').value.trim(); if (!v) return;
+    $('q').value = ''; post({ t: 'ask', q: v });
+  });
+  // Clicking elsewhere with nothing typed puts the box away again; an answer stays until closed.
+  window.addEventListener('blur', () => setTimeout(() => { if (asking && !$('q').value && !cardOpen && !document.hasFocus()) setAsking(false); }, 400));
+
+  function render(r) {
+    const nodes = [];
+    if (r.doing) nodes.push(el('div', 'doing', r.doing));
+    (r.steps || []).slice(0, 4).forEach((s) => nodes.push(el('div', 'step', s)));
+    if ((r.links || []).length) {
+      const box = el('div', 'links');
+      r.links.forEach((l) => { const b = el('button', 'link', l.text); b.title = l.text; b.onclick = () => post({ t: 'open', url: l.url }); box.append(b); });
+      nodes.push(box);
+    }
+    if ((r.plan || []).length) {
+      const box = el('div', 'plan');
+      r.plan.forEach((p, i) => { const row = el('div', 'p'); row.dataset.i = i; row.append(el('span', 'n', String(i + 1)), el('span', '', p)); box.append(row); });
+      const row = el('div', 'row');
+      const run = el('button', 'pill main', 'Run'); const stop = el('button', 'pill', 'Stop'); stop.disabled = true;
+      run.onclick = () => { run.disabled = true; stop.disabled = false; post({ t: 'run' }); };
+      stop.onclick = () => post({ t: 'stop' });
+      row.append(run, stop); box.append(row); nodes.push(box);
+      window.companion._run = { run, stop };
+    }
+    nodes.forEach((n, i) => { n.classList.add('rise'); n.style.animationDelay = `${i * 0.05}s`; });
+    out.replaceChildren(...nodes);
+    out.scrollTop = 0;
+  }
+
+  window.companion = {
+    mode(m) {
+      mode = m;
+      document.body.classList.toggle('off', m === 'off');
+      document.body.classList.toggle('private', m === 'private');
+      $('priv').classList.toggle('on', m === 'private');
+      if (m !== 'on') { stored = null; cardOpen = false; out.replaceChildren(); }
+      if (m === 'off') asking = false;
+      paint();
+    },
+    theme(t) { document.body.classList.toggle('light', t === 'light'); },
+    heads(text, isSoon) { headsText = text || ''; soon = !!isSoon; if (headsText && $('heads').textContent !== headsText) $('heads').textContent = headsText; paint(); },
+    openAsk() { if (!asking) setAsking(true); else $('q').focus(); },
+    // reveal: the user asked, so open the box and the answer now; otherwise it waits for a click.
+    show(r, reveal) {
+      const has = r.doing || (r.steps || []).length || (r.links || []).length || (r.plan || []).length;
+      stored = has ? r : null;
+      if (stored) render(r);
+      if (reveal) { asking = true; cardOpen = !!stored; } else if (!stored) cardOpen = false;
+      paint();
+      if (reveal) setTimeout(() => $('q').focus(), 50);
+    },
+    progress(i) { out.querySelectorAll('.plan .p').forEach((p) => { const n = Number(p.dataset.i); p.classList.toggle('done', n < i); p.classList.toggle('now', n === i); }); },
+    ended(text) {
+      const r = window.companion._run; if (r) { r.stop.disabled = true; r.run.disabled = true; }
+      out.querySelectorAll('.plan .p').forEach((p) => p.classList.remove('now'));
+      if (text) out.append(el('div', 'note rise', text));
+      cardOpen = !!stored || !!text; asking = true; paint();
+    },
+  };
+  post({ t: 'ready' });
+</script>
+</body>
+</html>

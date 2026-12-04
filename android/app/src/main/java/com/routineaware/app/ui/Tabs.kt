@@ -74,15 +74,19 @@ fun MainScreen(modifier: Modifier, onSignedOut: () -> Unit) {
         return
     }
     Column(modifier.fillMaxSize()) {
+        // The full build has a Companion tab (cards about the day and the routines) after Today.
+        val names = if (BuildConfig.FULL) listOf(R.string.tab_today, R.string.tab_companion, R.string.tab_learned, R.string.recording)
+        else listOf(R.string.tab_today, R.string.tab_learned, R.string.recording)
         PillTabs(
-            listOf(R.string.tab_today, R.string.tab_learned, R.string.recording).map { stringResource(it) },
-            selected = tab,
+            names.map { stringResource(it) },
+            selected = tab.coerceAtMost(names.lastIndex),
             onSelect = { tab = it },
         )
-        SoftSwitch(tab, Modifier.weight(1f)) { t ->
-            when (t) {
-                0 -> TodayTab(today)
-                1 -> LearnedTab()
+        SoftSwitch(tab.coerceAtMost(names.lastIndex), Modifier.weight(1f)) { t ->
+            when (names[t]) {
+                R.string.tab_today -> TodayTab(today)
+                R.string.tab_companion -> CompanionTab(today)
+                R.string.tab_learned -> LearnedTab()
                 else -> RecordingTab(Modifier, onSignedOut)
             }
         }
@@ -284,7 +288,7 @@ private fun TaskItem(task: TaskRow, description: String, onVerdict: (String?) ->
 
 /** Yes / No on whether a routine or task is right; tapping the selected one clears it. */
 @Composable
-private fun VerdictChips(verdict: String?, onVerdict: (String?) -> Unit) {
+internal fun VerdictChips(verdict: String?, onVerdict: (String?) -> Unit) {
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         FilterChip(
             selected = verdict == "confirmed",

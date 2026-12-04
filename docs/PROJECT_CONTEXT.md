@@ -40,7 +40,7 @@ Assessed: the **working app**, the **written dissertation**, and a **live demo**
 - **First milestone:** proposal defense on **2026-11-30** (panel: Mrs Teressa, Mr Dami). Needed there:
   the **proposal document + a small working prototype**. The owner has the proposal document
   covered (2026-11-04); sessions build the system.
-- **The face:** the system has an animated face — a glowing orb with eyes — with a mood for
+- **The face:** the system has an animated 2D face — a quiet outline with line eyes and a mouth — with a mood for
   each thing it is doing and random "keep-alive" flourishes so it is never still. Source in
   `web/src/face/`; preview `web/face-demo.html` (`?all` shows every mood, `?strip=hop` a pose
   sheet). Owner's standing rules for it: **always animated**, even at idle; **every movement
@@ -377,6 +377,68 @@ Supabase project, a phone or a model key yet.
   chimes everywhere (owner's requests, 2026-12-02).
 - Decision: the companion and every PC action never read or touch the owner's screen-lock
   tools (HopeWatch, HopeGuard), banking, payment or sign-in screens, or password managers.
+
+**2026-12-03 (latest) — the companion, plan, tasks and brief on the PC.** The owner called the companion
+"very, very important" and asked for the plan, tasks and brief. The PC had only activity statistics, and the
+companion could not answer at all (no Edge Function is deployed yet, and no model key is set). Built:
+- Companion (`Companion/CompanionForm.cs`, `Face/companion.html`): after several rounds of the owner's
+  feedback (a big card, a hand-drawn box and a trimmed card were each rejected) it is now a transparent,
+  face-only window: with the consent switch on, just the outline face rests on the screen (no box), bottom
+  right and draggable. The page is transparent (`TransparencyKey` plus a transparent WebView2 background);
+  once a second the form samples the screen strips around it and flips the page between a light-ink and a
+  dark-ink look so it shows on any backdrop. Ctrl+Alt+Space, a click on the face, the tray or the dashboard
+  pill opens an outline Ask box with four small buttons (Look, Do it, Private, close) and the window grows
+  upward; clicking elsewhere closes the box if it is empty. Answers show in a filled card above the face.
+  Moods as before (listening while it reads, thinking, suggesting, happy, concerned, private); the plan's
+  next item shows above the face shortly before it starts. Off state shows a Turn on button (the user's
+  own click sets the consent switch). Closing the face keeps it away until the next summon.
+- It works with no model: `Companion/Insight.cs` reads the window from its title (topic, app tips, searches),
+  answers questions about the day (next, today, tasks, brief) from the user's own rows, and turns other
+  questions into searches. The online `companion` function, when deployed, adds deeper help and the plan
+  for Do it; it now also receives the rest of today so it can mention a class about to start.
+- Dashboard (`Ui/PlanCards.cs`, `Ui/Dashboard.cs`, `Ui/SettingsForm.cs`): Today has the plan (with Moved and
+  Skipped) and the Brief card; a Tasks page lists each task with when, level now, Up to (Suggest, Ask first,
+  Always) and Yes / No, which write to the same rows the web edits; the hero shows Planned, Tasks, Done and
+  the next item; the header has the Companion pill. The brief is the server's when made, else a plain list
+  of what is fixed today (never invented). The dashboard face mirrors the companion's mood.
+- Deployed the same day: all 13 Edge Functions on the live project, with `LLM_PROVIDER=openai_compatible`, Groq's
+  endpoint and `openai/gpt-oss-120b` as secrets (the key is a Supabase secret only). The key tested at 1,000
+  requests a day and 8,000 tokens a minute, so two quick questions can hit a busy reply. A real question
+  typed into the PC companion came back with a model answer that used the open window. Other functions that
+  need Google or cron secrets still answer "not set up" until those are set.
+- Later the same day, after the owner's feedback: the companion no longer looks by itself (it was suggesting
+  whenever a window opened); it speaks only when asked, apart from the line before a plan item starts. Its
+  replies were generic, so they are now tied to the window and to the user's routine: Look and Ask also send
+  one small picture of the window to a vision model (`LLM_VISION_MODEL=qwen/qwen3.8-27b`; the text model is
+  `openai/gpt-oss-120b`), and `Companion/Habits.cs` works out recent activity, what the user usually does at
+  this time of the week and what follows the current app, from the local app-use store, with counts. This
+  changes the earlier rule "text, never pixels": a picture is sent only on the user's own press, never of a
+  window with a password field or on the never-read list, and is not stored (`Companion/WindowShot.cs`).
+  The window now uses DWM glass instead of a colour key so the face and box take clicks, and at rest its
+  shape is an ellipse around the face. Fixed a local matcher that answered "what is on my screen right now"
+  as "Nothing left today".
+- Voice: `Act/Speaker.cs` speaks through Piper 2023.11.14-2 (MIT) with the `en_US-ljspeech-medium` voice (public domain per its
+  model card) when `pc/tools/get-voice.ps1` has installed them, else the Windows voice. The Alba voice was tried first
+  (CC BY 4.0) but needs Piper 1.5 or later, which has no prebuilt Windows program (its successor is GPL-3). The
+  voice-models.com directory was rejected (no licences). Piper bundles eSpeak NG (GPL-3), run as a separate program;
+  to be confirmed before submission. The voice is local: nothing is sent anywhere.
+- Web: deployed to Vercel on 2026-12-03 (project `web`, account `mofeoluwas-projects`, production URL
+  https://web-six-azure-92.vercel.app, public variables set on the project, GitHub repo connected). Still to do in the
+  Supabase dashboard: add that URL to Authentication, URL Configuration (Site URL and Redirect URLs), and enable
+  the Google provider.
+- Android companion (owner: "not a conversational assistant, but for effective structure, planning and routines"):
+  a Companion tab in the full build (`ui/CompanionTab.kt`, `learn/Coach.kt`, 12 unit tests) showing short cards
+  about the day's shape and the user's routines, with Yes/No on strong unconfirmed routines; no text input. Not
+  yet run on a device. Nudge notifications were not added (the replanner's existing notice stays the only one).
+- Tests: `InsightTests`, `HabitsTests` (80 PC tests pass). Not verified: against live rows (the test account has no plan or
+  tasks, so those cards were rendered from sample data), the online model path, Do it, Run.
+
+**2026-12-03 (later still) — the face is now a 2D outline.** The owner asked for a 2D face, then found
+the first flat version (filled body, cheeks, brows, big smiles) too cute and too expressive and asked for
+outlines. `web/src/face/face.js` no longer uses WebGL: it draws line work only (a wobbling outline in one
+quiet colour per mood, three circling arcs, line eyes, a one-line mouth). Same API, springs, moods and
+keep-alives; keep-alive moves are played at 75% and the mouth and smiles are small. The web, PC and
+Android all changed with the one file. Do not add fills, cheeks, brows or sparkles back.
 
 **2026-12-03 (later) — one dashboard look on every device.** The owner rejected the narrow PC
 window and the orb logo. The PC window is now a wide, resizable dashboard (Today, Recording, Devices,

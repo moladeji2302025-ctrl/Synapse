@@ -168,7 +168,8 @@ Added 2026-12-03:
 - `ui/MainActivity.kt` — theme and the sign-in → consent → main flow. `ui/Screens.kt` —
   sign-in, consent, and the Recording tab (switches, access rows including Do Not Disturb
   access, places with rename, upload state, study switch and day, export, delete with
-  confirmation). `ui/Tabs.kt` — Today (the plan) and Learned (tasks with Yes/No, level and
+  confirmation). `learn/Coach.kt` — the companion's cues from the plan and routines (pure), `ui/CompanionTab.kt` — its tab (full build).
+  `ui/Tabs.kt` — Today (the plan), Companion (full build) and Learned (tasks with Yes/No, level and
   "up to" cap; routines with Yes/No); only Recording shows in the observation weeks.
 - `app/src/test/.../learn/WiringTest.kt` — history parsing, rule matching, opposing actions,
   the plan. `app/src/test/.../sim/Simulation.kt` and `SimulationTest.kt` — simulated students
@@ -222,13 +223,23 @@ Added 2026-12-03:
   never-read list (password fields, lock screen, private windows, money apps, password
   managers, the owner's screen-lock tools). `Companion/StepRunner.cs` — carries out a plan
   (press, fill a plain field, focus, open an https link). `Companion/CompanionForm.cs` — the
-  companion card with its moving orb, Look, Ask, Do it, Run, Stop and Private.
-- `Ui/TrayApp.cs` — tray icon (filled while recording) and the Companion item while that switch
-  is on. `Ui/SettingsForm.cs` — the wide window: sign-in (face panel beside the form), then a
-  dashboard with Today, Recording, Devices and Account pages under a pill bar.
-  `Ui/Dashboard.cs` — the stat cards, hour chart, top apps, day timeline and devices cards.
+  companion window (WebView2, `Face/companion.html`): a transparent, face-only resting window that
+  adapts to light and dark backdrops, with an outline Ask box on demand, the plan's next item, what
+  the user is doing, steps, links, Look, Do it, Run, Stop and Private. `Companion/Insight.cs` —
+  its own reading of a window and answers about the day, with no model. `Companion/CompanionHub.cs`
+  — its mood and "open", shared with the dashboard. `Companion/HotKey.cs` — Ctrl+Alt+Space. `Companion/Habits.cs` — the user's recent activity, usual
+  apps at this time and what follows the current app, from the local app-use store, with counts.
+  `Act/Speaker.cs` — the agent's voice (Piper if installed in `voice`, else the Windows voice; one line at a time).
+  `pc/tools/get-voice.ps1` — installs Piper and the LJ Speech voice with checksums. `Companion/WindowShot.cs` — one small picture of one window, only on the user's press.
+- `Ui/TrayApp.cs` — tray icon (filled while recording), the Companion item and the hotkey.
+  `Ui/SettingsForm.cs` — the wide window: sign-in (face panel beside the form), then a
+  dashboard with Today, Tasks, Recording, Devices and Account pages under a pill bar, and a
+  Companion pill. `Ui/Dashboard.cs` — the stat cards, hour chart, top apps, day timeline and
+  devices cards, and the reads and edits of the plan, tasks and briefs. `Ui/PlanCards.cs` — the
+  Brief card and the Tasks card (Up to, Yes / No).
   `Ui/FaceView.cs` — the real face (`web/src/face`) in WebView2 from `face/face.html`; drawn orb if
-  WebView2 is missing. `Core/ActivityStats.cs` — the numbers on the dashboard, from the PC's own
+  WebView2 is missing; it forwards the screen cursor into the page (`movePointer`) so the face
+  looks at the cursor anywhere in the window. `Core/ActivityStats.cs` — the numbers on the dashboard, from the PC's own
   app-use sessions. `Ui/Soft.cs` — the drawn controls: rounded button
   (hover ease, press squash), rounded field, the breathing mark, the "or" divider, the Google G.
 - `Synapse.Agent/Face/face.html` — the page that hosts the shared face on the PC (tile, hero and
@@ -263,10 +274,10 @@ Added 2026-12-03:
 - `scripts/serve.mjs` — minimal static server for `web/` on 127.0.0.1 (default port 5179).
 - `src/face/face.js` — the face engine: `createFace(element, options)` returns `setMood`,
   `setLevel`, `play`, `step`, `destroy`. Springs for every value, squash and stretch, eye
-  follow-through, keyframed keep-alives. WebGL shader for the orb, 2D canvas for the eyes, a
-  conic-gradient fallback without WebGL. Options: `mood`, `keepAlives: false`,
+  follow-through, keyframed keep-alives. One 2D canvas draws the outline, circling arcs, line
+  eyes and mouth (no WebGL, no fills). Options: `mood`, `keepAlives: false`,
   `autoplay: false` (drive the clock with `step(seconds)`), `reduceMotion`.
-- `src/face/moods.js` — the personality table: each mood's orb and eye targets, behaviour,
+- `src/face/moods.js` — the personality table: each mood's outline, eye and mouth targets, behaviour,
   tempo and entrance, and the keyframed keep-alives.
 
 Added 2026-12-03:

@@ -66,11 +66,44 @@ not built yet.
 - Learns weekly app routines on the PC (weekday x hour) once a day; they appear on the web
   marked "· PC".
 
+## Plan, tasks and brief on the PC (full product, built 2026-12-03)
+- Today: the day's plan merged with classes and calendar events (Now, Moved, Skipped), and the
+  Brief (the server's morning and evening notes, else a plain list of what is fixed today).
+- Tasks page: each task with when it runs, its level now, Up to (Suggest, Ask first, Always) and
+  Yes / No; the same rows the web edits.
+- The hero shows Planned, Tasks and Done, and the next item.
+
 ## Screen companion (full product, PC)
-- Its own switch, off until turned on; a Companion card from the tray while it is on.
-- Look reads the window the user was working in as text (control names and plain field values,
-  never pixels) and shows what they seem to be doing, next steps and web searches; it looks
-  again by itself when the user settles in a new window. Ask sends a question with it.
+- Its own switch, off until turned on. With it on, the companion rests on the screen as just the
+  face, outline only, with no box, bottom right; it can be dragged, and it looks at the cursor and
+  shows its state (listening while it reads, thinking, suggesting, happy, private). Its colour
+  follows what is behind it (light or dark screens, checked once a second), so it shows on any
+  screen. Ctrl+Alt+Space, a click on the face, the tray or the Companion pill in the dashboard
+  brings up an outline question box with four small buttons (Look, Do it, Private, close); it
+  tucks away again when the user clicks elsewhere. Answers appear in a card above the face.
+  With the switch off the same gesture shows a Turn on button.
+- Above the face, shortly before a plan item starts: the item with a countdown ("Algorithms
+  lecture in 25 min"), spoken once.
+- It speaks only when asked: no automatic look when a window opens or changes, no chime, no card.
+  The one unprompted thing is the line above the face shortly before a plan item starts.
+- Look and Ask read the window the user was working in as text (control names and plain field
+  values) and, because the user pressed them, send one small picture of that one window (at most
+  1024 px, never when a password field is showing, never held or saved) to a vision model. Replies
+  are tied to what is on screen ("a Git dialog is asking for your email: resolve it first") and
+  answer a question directly in a sentence or two.
+- It learns from the user's own routine: from the app use kept on the PC it works out what they
+  have just been doing, what they usually do at this time of the week ("Code, 4 of 5 Thursdays
+  around 15:00") and what usually follows the app they are in ("after Code you go to Chrome, 6
+  of 9 times"). The model gets those short lines with their counts and may say "you usually" only
+  for a habit shown; with no model the card shows the same lines. A habit needs two separate days.
+- Voice: the plan-item line is said aloud once, and prompts that announce an action are spoken. It uses Piper,
+  an offline neural voice (LJ Speech, public domain), when installed with `pc	oolsget-voice.ps1`, and the
+  Windows voice otherwise. The text never leaves the PC.
+- The face takes clicks and drags; the empty part of its window does not block what is behind it.
+- Works without the online model: what is open comes from the window's title, with keys that help
+  in that app and searches; questions about the day (next, today, tasks, brief) are answered from
+  the user's own plan, tasks and brief (short, plain questions only); other questions become searches. The online model adds
+  deeper help and the plan for Do it once it is set up.
 - Do it shows a short plan (press a named control, fill a plain field, move focus, open an https
   link) and runs it only on Run; Stop ends it at once; every run is logged.
 - Never read or touched: password fields, the lock screen, private browsing windows, banking,
@@ -78,6 +111,14 @@ not built yet.
   stops all reading. Nothing is stored on the server.
 
 ## Full Android build (full product, flavour `synapse`)
+- Companion tab (after Today): the face and up to five short cards about the shape of the day and
+  the user's routines, with nothing to type or talk to. Cards: what is on now and what is next (with
+  minutes left or to wait); free time of 30 minutes or more, with a learned routine of the day that is
+  not in the plan and fits it; a routine whose usual time has come but is not in the plan; four hours
+  or more of back-to-back blocks without a break; in the evening, when tomorrow starts; and, for a
+  strong routine (confidence 0.8, seen four times) that the user has not answered, Yes or No, which
+  keeps what the app learns the user's call. Rule-based from the plan, the replanned day and the
+  learned routines on the phone, so it works offline with no model and never invents a time.
 - Everything in the FYP app, plus switches for screen on and off, notifications (and their text,
   separately), nearby devices and headphones, movement, media, alarms, installed apps, and call
   and message metadata (never who or what).
@@ -186,24 +227,26 @@ not built yet.
 - Exports are recorded (`export_jobs`) and include the new tables.
 
 ## The face (web, built 2026-11-04)
-Synapse's presence on screen: a glowing orb with two eyes. It is always animated: the core
-swirls, the ring rotates, the edge breathes, the eyes blink and look around.
+Synapse's presence on screen: a quiet line drawing (a 2D outline since 2026-12-03; it was a glowing
+orb). A round outline with a wobbling edge, a few arcs circling it, two line eyes and a one-line
+mouth, all in one soft colour per mood. No fills, cheeks or brows. It is always animated: the
+outline breathes, the arcs turn, the eyes blink and look around, and it squashes and hops a little.
 
 **Moods** — the face shows what the system is doing:
 
 | Mood | When | Look and behaviour |
 | --- | --- | --- |
-| Idle | Nothing is happening | Full rainbow ring, eyes wander and follow the pointer, random keep-alives |
-| Greeting | User signs in or opens the app | Bouncing, ^ ^ eyes, bright ring; returns to Idle |
-| Listening | User types or talks to the guide | Teal ring that pulses with the voice/typing level, wide eyes |
-| Thinking | Guide is working out an answer | Violet ring spinning fast, small dot eyes drifting up and around |
-| Speaking | Guide is answering | Ring and eyes move with the voice level |
-| Happy | A suggestion is kept, or a routine settles | Warm gold glow, ^ ^ eyes, hops, a few sparkles; returns to Idle |
-| Suggesting | A routine has been spotted and is offered | Amber ring, head tilted, glances at the suggestion and back |
-| Concerned | Offline, sync failed, or an error | Dim red-amber, short droopy eyes looking down, shivers |
-| Syncing | Events are uploading | Blue ring with a glint racing round; the eyes follow it |
-| Sleeping | Night, or the user is away | Dim blue, closed eyes, slow breathing, floating z's |
-| Private | Recording is paused | Grey ring, closed eyes: visibly not watching |
+| Idle | Nothing is happening | Periwinkle outline, slight smile, eyes wander and follow the pointer, random keep-alives |
+| Greeting | User signs in or opens the app | Lilac outline, bouncing, ^ ^ eyes; returns to Idle |
+| Listening | User types or talks to the guide | Teal outline, taller eyes, arcs that pulse with the voice/typing level |
+| Thinking | Guide is working out an answer | Violet outline, small dot eyes drifting up and around, arcs turning faster |
+| Speaking | Guide is answering | Blue outline; the mouth opens a little and the outline swells with the voice level |
+| Happy | A suggestion is kept, or a routine settles | Warm sand outline, ^ ^ eyes, a hop; returns to Idle |
+| Suggesting | A routine has been spotted and is offered | Peach outline, uneven eyes, head tilted, glances at the suggestion and back |
+| Concerned | Offline, sync failed, or an error | Muted rose outline, short slanted eyes looking down, a slight frown, shivers |
+| Syncing | Events are uploading | Sky-blue outline with one arc racing round it; the eyes follow it |
+| Sleeping | Night, or the user is away | Dim blue-grey outline, closed eyes, slow breathing, floating z's |
+| Private | Recording is paused | Grey outline, closed eyes, a flat mouth: visibly not watching |
 
 **Keep-alives** — short keyframed flourishes played at random in calm moods, never the same one
 twice in a row: stretch, spin, hop, wiggle, shimmer, doze, glow, hum, peek, jelly (Idle); hop,
@@ -218,7 +261,7 @@ Suggesting, a sag (`droop`) for Concerned, a slow settle for Sleeping and Privat
 
 | Principle | In the face |
 | --- | --- |
-| Squash and stretch | The orb deforms with its area kept, anchored at its base; the eyes deform with it |
+| Squash and stretch | The outline deforms with its area kept, anchored at its base; the features deform with it |
 | Anticipation | A crouch before every jump, a wind-back before a spin, a dip before each mood change |
 | Slow in, slow out | Every value rides a damped spring; keep-alives ease out of and into rest |
 | Arcs | The gaze moves faster across than up and down, so it travels on a curve |

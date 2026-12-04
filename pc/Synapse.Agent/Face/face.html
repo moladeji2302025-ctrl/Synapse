@@ -38,6 +38,9 @@
   .hero .name { font: 700 24px "Segoe UI Variable Display", "Segoe UI", sans-serif; margin-top: 2px;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .hero .date { font-size: 13px; opacity: .7; margin-top: 4px; }
+  .hero .next { display: inline-block; max-width: 100%; box-sizing: border-box; margin-top: 12px; padding: 7px 14px; border-radius: 15px;
+    background: rgba(255,255,255,.12); font-size: 12.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .hero .next:empty { display: none; }
   .hero .chips { position: absolute; left: 20px; right: 20px; bottom: 22px; display: flex; gap: 8px; }
   .hero .chip { flex: 1; border-radius: 16px; padding: 10px 6px; text-align: center; background: rgba(255,255,255,.09);
     transition: background .4s; }
@@ -78,7 +81,7 @@
   if (mode === 'hero') {
     text = document.createElement('div');
     text.style.cssText = 'position:absolute;inset:0;pointer-events:none';
-    text.innerHTML = '<div class="text"><div class="hello"></div><div class="name"></div><div class="date"></div></div><div class="chips"></div>';
+    text.innerHTML = '<div class="text"><div class="hello"></div><div class="name"></div><div class="date"></div><div class="next"></div></div><div class="chips"></div>';
     card.appendChild(text);
   }
 
@@ -86,6 +89,9 @@
   window.setMood = (m) => { if (face.mood !== m) face.setMood(m); };
   window.setLevel = (v) => face.setLevel(v);
   window.play = (n) => face.play(n);
+  // The page only receives mouse events over its own area, so the app passes the cursor's position
+  // (in this page's coordinates) from anywhere in the window; the face's own pointer handling does the rest.
+  window.movePointer = (x, y) => window.dispatchEvent(new PointerEvent('pointermove', { clientX: x, clientY: y }));
 
   // Hero text: { hello, name, date, chips: [{ value, label }] }. Only what changed re-animates.
   let last = '';
@@ -104,6 +110,7 @@
     set('.hello', h.hello || '');
     set('.name', h.name || '');
     set('.date', h.date || '');
+    set(".next", h.next || "");
     const chips = text.querySelector('.chips');
     const html = (h.chips || []).map(c => `<div class="chip"><b></b><span></span></div>`).join('');
     if (chips.children.length !== (h.chips || []).length) chips.innerHTML = html;

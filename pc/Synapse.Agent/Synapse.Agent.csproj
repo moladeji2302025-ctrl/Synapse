@@ -36,6 +36,7 @@
     <Content Include="..\..\web\src\face\face.js" Link="face\face.js" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="..\..\web\src\face\moods.js" Link="face\moods.js" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="Face\face.html" Link="face\face.html" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="Face\companion.html" Link="face\companion.html" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <!-- Supabase URL and anon key (git-ignored). See appsettings.example.json. -->

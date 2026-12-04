@@ -6,7 +6,14 @@ using Synapse.Agent.Net;
 namespace Synapse.Agent.Ui;
 
 /// <summary>One block of the day: from the plan, the timetable or a linked calendar.</summary>
-internal sealed record DayItem(DateTime Start, DateTime End, string Label, string Source);
+internal sealed record DayItem(DateTime Start, DateTime End, string Label, string Source, string State = "");
+
+/// <summary>One task: what it does, when, how far it acts alone now and at most, and the user's verdict.</summary>
+internal sealed record TaskItem(string Id, string Action, string Label, string When, string Level, string MaxLevel,
+    string Origin, string Verdict);
+
+/// <summary>The day's briefs, as made by the server or (when none is made yet) built here from the same facts.</summary>
+internal sealed record BriefText(string Morning, string Evening, bool Local);
 
 /// <summary>What the dashboard reads from the server: the user's name and today's blocks.</summary>
 internal static class DashboardData
@@ -40,7 +47,7 @@ internal static class DashboardData
         var items = plan?["replanned_items"] is JsonArray r && r.Count > 0 ? r : plan?["items"] as JsonArray;
         foreach (var it in items?.OfType<JsonObject>() ?? [])
             if (Time(it["start"]) is { } a && Time(it["end"]) is { } b)
-                list.Add(new DayItem(a, b, (string?)it["label"] ?? "", "Plan"));
+                list.Add(new DayItem(a, b, (string?)it["label"] ?? "", (string?)it["source"] == "routine" ? "Usual" : "Plan", (string?)it["state"] ?? ""));
         foreach (var c in classes.Result.OfType<JsonObject>())
             if (TimeSpan.TryParse((string?)c["start_time"], out var a) && TimeSpan.TryParse((string?)c["end_time"], out var b))
             {
@@ -53,6 +60,113 @@ internal static class DashboardData
             if (Time(e["starts_at"]) is { } a && Time(e["ends_at"]) is { } b && !list.Any(x => x.Start == a))
                 list.Add(new DayItem(a, b, (string?)e["title"] ?? "Busy", "Calendar"));
         return list.OrderBy(x => x.Start).ToList();
+    }
+
+    private static readonly string[] Levels = ["suggest", "ask_first", "always"];
+
+    public static string LevelLabel(string level) => level switch { "suggest" => "Suggest", "ask_first" => "Ask first", "always" => "Always", _ => level };
+
+    private static string ActionLabel(string a) => a switch
+    {
+        "dnd_on" => "Do not disturb on", "dnd_off" => "Do not disturb off",
+        "ringer_silent" => "Silent", "ringer_vibrate" => "Vibrate", "ringer_normal" => "Ringer on",
+        "pc_mute" => "Mute the PC", "pc_unmute" => "Unmute the PC", "pc_volume" => "Set the PC volume",
+        "pc_wifi_on" => "Wi-Fi on", "pc_wifi_off" => "Wi-Fi off", "pc_bluetooth_on" => "Bluetooth on", "pc_bluetooth_off" => "Bluetooth off",
+        "pc_lock" => "Lock the PC", "pc_open_app" => "Open an app", "pc_open_document" => "Open a document", "pc_open_url" => "Open a link",
+        "pc_pause_media" => "Pause media", "pc_play_media" => "Play media", "pc_notifications_off" => "Notifications off",
+        "pc_notifications_on" => "Notifications on", "brightness" => "Set brightness",
+        _ => a.Replace('_', ' ') is { Length: > 0 } t ? char.ToUpperInvariant(t[0]) + t[1..] : a,
+    };
+
+    private static string WhenLabel(JsonObject o)
+    {
+        var parts = new List<string>();
+        if (o["condition"] is JsonObject c && (string?)c["event"] is { Length: > 0 } ev)
+            parts.Add(ev switch
+            {
+                "arrive" => "On arrival", "leave" => "On leaving", "pc_locked" => "When the PC locks", "pc_unlocked" => "When the PC unlocks",
+                "pc_idle" => "When the PC goes idle", "pc_active" => "When the PC is used again", "headphones_on" => "Headphones connected",
+                "headphones_off" => "Headphones disconnected", "charging" => "When charging starts", "class_start" => "When a class starts",
+                "class_end" => "When a class ends", "meeting_start" => "When the mic or camera turns on", _ => ev,
+            });
+        if (o["bucket"] is JsonValue b && b.TryGetValue<int>(out var h)) parts.Add($"Around {h:00}:00");
+        if (o["calendar_busy"] is JsonValue cb && cb.TryGetValue<bool>(out var busy)) parts.Add(busy ? "During calendar events" : "Outside calendar events");
+        return parts.Count == 0 ? "Anytime" : string.Join(" · ", parts);
+    }
+
+    public static async Task<List<TaskItem>> Tasks(AgentGraph g)
+    {
+        var s = await g.Sync.FreshSession();
+        if (s is null) return [];
+        var rows = await g.Api.Select(s, "task_rules",
+            "select=id,action,level,max_level,source,verdict,condition,bucket,calendar_busy&active=is.true&order=updated_at.desc&limit=60");
+        return rows.OfType<JsonObject>().Select(o => new TaskItem(
+            (string?)o["id"] ?? "", (string?)o["action"] ?? "", ActionLabel((string?)o["action"] ?? ""), WhenLabel(o),
+            (string?)o["level"] ?? "suggest", (string?)o["max_level"] ?? "always",
+            (string?)o["source"] switch { "learned" => "Learned", "user" => "Added", _ => "Starter" },
+            (string?)o["verdict"] ?? "")).ToList();
+    }
+
+    /// <summary>Yes keeps a task; No retires it. The same edit the web makes.</summary>
+    public static async Task SetVerdict(AgentGraph g, string id, bool keep)
+    {
+        var s = await g.Sync.FreshSession();
+        if (s is null) return;
+        var v = new JsonObject { ["verdict"] = keep ? "confirmed" : "rejected", ["edited_at"] = DateTimeOffset.UtcNow.ToString("o") };
+        if (!keep) v["active"] = false;
+        await g.Api.Patch(s, "task_rules", $"id=eq.{Uri.EscapeDataString(id)}", v);
+    }
+
+    /// <summary>Sets the most a task may do on its own; its level never sits above it.</summary>
+    public static async Task SetMax(AgentGraph g, TaskItem t, string max)
+    {
+        var s = await g.Sync.FreshSession();
+        if (s is null) return;
+        var level = Array.IndexOf(Levels, t.Level) > Array.IndexOf(Levels, max) ? max : t.Level;
+        await g.Api.Patch(s, "task_rules", $"id=eq.{Uri.EscapeDataString(t.Id)}", new JsonObject
+        {
+            ["max_level"] = max, ["level"] = level, ["edited_at"] = DateTimeOffset.UtcNow.ToString("o"),
+        });
+    }
+
+    /// <summary>How many things were done today (actions run, kept or accepted).</summary>
+    public static async Task<int> DoneToday(AgentGraph g)
+    {
+        var s = await g.Sync.FreshSession();
+        if (s is null) return 0;
+        var from = Uri.EscapeDataString(new DateTimeOffset(DateTime.Today).ToString("o"));
+        var rows = await g.Api.Select(s, "action_log", $"select=outcome&at=gte.{from}&outcome=in.(executed,manual,accepted)&limit=200");
+        return rows.Count;
+    }
+
+    /// <summary>Today's briefs. With none made yet, a plain one from the day's own blocks, never invented.</summary>
+    public static async Task<BriefText> Brief(AgentGraph g, List<DayItem> day)
+    {
+        string morning = "", evening = "";
+        try
+        {
+            var s = await g.Sync.FreshSession();
+            if (s is not null)
+            {
+                var rows = await g.Api.Select(s, "briefs", $"select=kind,content&brief_date=eq.{DateTime.Today:yyyy-MM-dd}");
+                foreach (var o in rows.OfType<JsonObject>())
+                    if ((string?)o["kind"] == "evening") evening = (string?)o["content"] ?? "";
+                    else morning = (string?)o["content"] ?? "";
+            }
+        }
+        catch (Exception e) when (e is IOException or HttpRequestException or TaskCanceledException or ApiException) { }
+        var local = morning.Length == 0;
+        if (local) morning = PlainBrief(day);
+        return new BriefText(morning, evening, local);
+    }
+
+    /// <summary>The brief without a model, as the server builds it: what is fixed today, in order.</summary>
+    public static string PlainBrief(List<DayItem> day)
+    {
+        var fixedToday = day.Where(i => i.Source is "Class" or "Calendar").Take(4).ToList();
+        var rest = day.Where(i => i.End > DateTime.Now && i.Source is not ("Class" or "Calendar") && i.State != "skipped").Take(3).ToList();
+        var lines = fixedToday.Concat(rest).OrderBy(i => i.Start).Take(5).Select(i => $"{i.Start:HH:mm}  {i.Label}").ToList();
+        return lines.Count == 0 ? "Nothing fixed today." : string.Join("\n", lines);
     }
 }
 
@@ -395,7 +509,7 @@ internal sealed class DayCard : DashCard
             using (var db = new SolidBrush(Color.White)) g.FillEllipse(db, r.X + 63 - 7, y + 19 - 7, 14, 14);
             using (var db = new SolidBrush(dot)) g.FillEllipse(db, r.X + 63 - 5, y + 19 - 5, 10, 10);
 
-            var tag = now ? "Now" : it.Source;
+            var tag = now ? "Now" : it.State == "moved" ? "Moved" : it.State == "skipped" ? "Skipped" : it.Source;
             var tw = TextRenderer.MeasureText(tag, Look.Label).Width + 14;
             TextRenderer.DrawText(g, it.Label, Look.Body, new Rectangle(r.X + 92, y, r.Width - 92 - tw - 18, 20),
                 past ? SettingsForm.Muted : SettingsForm.Ink, TextFormatFlags.Left | TextFormatFlags.Bottom | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPadding);

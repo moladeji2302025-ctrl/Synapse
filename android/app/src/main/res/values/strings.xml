@@ -64,6 +64,12 @@
 
     <string name="tab_today">Today</string>
     <string name="tab_learned">Learned</string>
+    <string name="tab_companion">Companion</string>
+    <string name="cue_free">Free</string>
+    <string name="cue_due">Due</string>
+    <string name="cue_stretch">Stretch</string>
+    <string name="cue_routine">Routine</string>
+    <string name="cue_tomorrow">Tomorrow</string>
     <string name="routines">Routines</string>
     <string name="tasks">Tasks</string>
     <string name="yes">Yes</string>

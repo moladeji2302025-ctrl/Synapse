@@ -17,6 +17,9 @@ public sealed class TrayApp : ApplicationContext
     private SettingsForm? _settings;
     private CompanionForm? _companion;
     private readonly ToolStripMenuItem _companionItem;
+    private readonly HotKey _hotKey = new();
+    private readonly SynchronizationContext? _ui = SynchronizationContext.Current;
+    private bool _dismissed;
 
     public TrayApp(AgentGraph g)
     {
@@ -33,6 +36,8 @@ public sealed class TrayApp : ApplicationContext
         _icon.DoubleClick += (_, _) => Open();
         _g.Consent.Changed += Refresh;
         _g.Session.Changed += Refresh;
+        _g.Hub.OpenWindow = () => OpenCompanion();
+        _hotKey.Pressed += ToggleCompanion;
         Refresh();
 
         if (_g.Session.Current is null || !_g.Consent.Onboarded) Open();
@@ -43,7 +48,8 @@ public sealed class TrayApp : ApplicationContext
         var recording = _g.Recording;
         _icon.Icon = recording ? _on : _off;
         _icon.Text = recording ? "Synapse · Recording" : "Synapse";
-        _companionItem.Visible = _g.Session.Current is not null && _g.Consent.IsEnabled(PcCategory.ScreenCompanion);
+        _companionItem.Visible = _g.Session.Current is not null;
+        _ui?.Post(_ => EnsureCompanion(), null);
     }
 
     internal void Open()
@@ -57,12 +63,35 @@ public sealed class TrayApp : ApplicationContext
         _settings.Show();
     }
 
+    private CompanionForm CompanionWindow()
+    {
+        if (_companion is not { IsDisposed: false })
+        {
+            _companion = new CompanionForm(_g);
+            _companion.Dismissed += () => _dismissed = true;
+        }
+        return _companion;
+    }
+
+    /// <summary>With the screen companion on, its face hovers on the screen (just the face) until the user closes it.</summary>
+    private void EnsureCompanion()
+    {
+        if (_dismissed || _g.Session.Current is null || !_g.Consent.IsEnabled(PcCategory.ScreenCompanion)) return;
+        var c = CompanionWindow();
+        if (!c.Visible) c.Rest();
+    }
+
+    /// <summary>The user asked for it: the question box comes up (or the Turn on button, if it is off).</summary>
     private void OpenCompanion()
     {
-        if (!_g.Consent.IsEnabled(PcCategory.ScreenCompanion)) return;
-        if (_companion is not { IsDisposed: false }) _companion = new CompanionForm(_g);
-        _companion.Show();
-        _companion.Activate();
+        if (_g.Session.Current is null) return;
+        _dismissed = false;
+        CompanionWindow().Summon();
+    }
+
+    private void ToggleCompanion()
+    {
+        OpenCompanion();
     }
 
     private void Quit()
@@ -98,6 +127,7 @@ public sealed class TrayApp : ApplicationContext
         if (disposing)
         {
             _icon.Dispose();
+            _hotKey.Dispose();
             _settings?.Dispose();
             _companion?.Dispose();
         }

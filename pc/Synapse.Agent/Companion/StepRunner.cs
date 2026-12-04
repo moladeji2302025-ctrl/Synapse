@@ -19,12 +19,13 @@ public static class StepRunner
     public static readonly HashSet<string> Kinds = ["invoke", "set_value", "focus", "open_url"];
 
     /// <summary>Runs the steps in order; returns how many were done, stopping at the first that fails.</summary>
-    public static async Task<int> Run(IntPtr hwnd, IReadOnlyList<PlanStep> steps, CancellationToken stop)
+    public static async Task<int> Run(IntPtr hwnd, IReadOnlyList<PlanStep> steps, CancellationToken stop, Action<int>? onStep = null)
     {
         var done = 0;
         foreach (var s in steps)
         {
             if (stop.IsCancellationRequested) break;
+            onStep?.Invoke(done);
             if (!await Task.Run(() => One(hwnd, s), stop)) break;
             done++;
             await Task.Delay(450, stop).ContinueWith(_ => { });

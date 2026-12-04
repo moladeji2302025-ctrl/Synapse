@@ -6,8 +6,11 @@ using Synapse.Agent.Collect;
 
 namespace Synapse.Agent.Companion;
 
-/// <summary>What the companion read of one window: its app, title and control text.</summary>
-public sealed record WindowText(IntPtr Handle, string App, string Title, string Text);
+/// <summary>
+/// What the companion read of one window: its app, title and control text. <paramref name="HasPassword"/>
+/// is true when a password field is showing in it, which also rules out taking a picture of it.
+/// </summary>
+public sealed record WindowText(IntPtr Handle, string App, string Title, string Text, bool HasPassword = false);
 
 /// <summary>
 /// Reads the window the user is working in through Windows UI Automation: the names of visible
@@ -81,6 +84,7 @@ public static class WindowReader
         catch (Exception e) when (e is ElementNotAvailableException or ArgumentException or COMException) { return null; }
 
         var lines = new List<string>();
+        var hasPassword = false;
         var walker = TreeWalker.ControlViewWalker;
         void Walk(AutomationElement e, int depth)
         {
@@ -90,7 +94,7 @@ public static class WindowReader
             catch (ElementNotAvailableException) { return; }
             while (child is not null && lines.Count < MaxElements)
             {
-                Line(child, lines);
+                Line(child, lines, ref hasPassword);
                 Walk(child, depth + 1);
                 try { child = walker.GetNextSibling(child); }
                 catch (ElementNotAvailableException) { child = null; }
@@ -98,15 +102,16 @@ public static class WindowReader
         }
         try { Walk(root, 0); }
         catch (Exception e) when (e is ElementNotAvailableException or COMException or InvalidOperationException) { }
-        return new WindowText(hwnd, app!, title, string.Join("\n", lines));
+        return new WindowText(hwnd, app!, title, string.Join("\n", lines), hasPassword);
     }
 
-    private static void Line(AutomationElement e, List<string> lines)
+    private static void Line(AutomationElement e, List<string> lines, ref bool hasPassword)
     {
         try
         {
             var c = e.Current;
-            if (c.IsOffscreen || c.IsPassword) return;
+            if (c.IsOffscreen) return;
+            if (c.IsPassword) { hasPassword = true; return; }
             var type = c.ControlType.ProgrammaticName.Replace("ControlType.", "");
             var name = c.Name?.Trim() ?? "";
             string? value = null;

@@ -5,7 +5,9 @@
 //                                    LLM_MODEL (default claude-opus-5-5).
 //   LLM_PROVIDER=openai_compatible   any chat-completions endpoint with a free tier (Groq,
 //                                    Cerebras, OpenRouter, Gemini's compatible endpoint).
-//                                    LLM_BASE_URL, LLM_API_KEY, LLM_MODEL.
+//                                    LLM_BASE_URL, LLM_API_KEY, LLM_MODEL, and optionally
+//                                    LLM_VISION_MODEL: used instead of LLM_MODEL whenever an image is
+//                                    attached (a text-only model rejects images).
 //
 // Keys are Edge Function secrets only; they never reach a client. Times and facts in replies
 // come from the user's own data passed in; the model only words them.
@@ -119,7 +121,9 @@ async function askCompatible(a: Ask): Promise<string> {
     method: "POST",
     headers: { "content-type": "application/json", authorization: `Bearer ${Deno.env.get("LLM_API_KEY") ?? ""}` },
     body: JSON.stringify({
-      model: Deno.env.get("LLM_MODEL"),
+      model: a.attachment && "base64" in a.attachment && a.attachment.mime.startsWith("image/")
+        ? Deno.env.get("LLM_VISION_MODEL") ?? Deno.env.get("LLM_MODEL")
+        : Deno.env.get("LLM_MODEL"),
       messages,
       max_tokens: Math.min(a.maxTokens ?? 4000, 8000),
       ...(a.schema ? { response_format: { type: "json_object" } } : {}),

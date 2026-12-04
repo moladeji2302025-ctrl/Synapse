@@ -1,5 +1,4 @@
 using System.Runtime.InteropServices;
-using System.Speech.Synthesis;
 
 namespace Synapse.Agent.Act;
 
@@ -152,11 +151,5 @@ public sealed class PromptForm : Form
         return tcs.Task;
     }
 
-    private static readonly Lazy<SpeechSynthesizer> Voice = new(() => new SpeechSynthesizer());
-
-    private static void Speak(string text)
-    {
-        try { Voice.Value.SpeakAsync(text); }
-        catch (Exception e) when (e is InvalidOperationException or PlatformNotSupportedException) { }
-    }
+    private static void Speak(string text) => Speaker.Say(text);
 }
